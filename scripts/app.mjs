@@ -236,6 +236,7 @@ export class ShopApp extends ApplicationV2 {
       <div class="ms-head-title">${page ? `<img src="${esc(S.shopImage(page))}" alt="">` : `<i class="fa-solid fa-store"></i>`}
         <span>${esc(page ? page.parent.name : t("Title"))}</span>${badge}</div>
       <div class="ms-purse" title="${esc(t("YourMoney"))}"><i class="fa-solid fa-coins"></i> <strong>${esc(purse)}</strong> ${select}</div>
+      <button type="button" class="ms-close" data-action="close" aria-label="${esc(t("Close"))}"><i class="fa-solid fa-xmark"></i></button>
     </header>`;
   }
 
@@ -474,7 +475,8 @@ export class ShopApp extends ApplicationV2 {
         : cp % 10 === 0 ? { value: cp / 10, denomination: "sp" } : { value: cp, denomination: "cp" };
       const item = new Item.implementation(data);
       await item.sheet.render({ force: true, editable: false, mode: 1 });
-      if ( this.isMobileView() ) item.sheet.element?.style?.setProperty("z-index", "100001");
+      // On phones the shop covers the screen: keep the item sheet above it (also after taps that bring windows to front).
+      if ( this.isMobileView() ) item.sheet.element?.classList.add("ms-over", "ms-over-full");
       return;
     } catch(err) {
       console.warn("mobile-shopping | item sheet failed, using the description popup", err);

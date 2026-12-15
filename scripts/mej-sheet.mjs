@@ -36,12 +36,11 @@ export function injectShopSheet(app, element) {
   // ---- bar under the tabs: visible on every tab
   const nav = root.querySelector(".shop-container > nav.tabs, .shop-container nav.tabs, nav.tabs");
   if ( nav ) {
-    const pushed = !!S.pushedTo(page);
     const bar = document.createElement("div");
     bar.className = "ms-mej ms-mej-bar";
     bar.innerHTML = `
-      <button type="button" class="ms-mej-push ${pushed ? "active" : ""}" data-ms="${pushed ? "close" : "open"}">
-        <i class="fa-solid ${pushed ? "fa-door-closed" : "fa-door-open"}"></i> ${t(pushed ? "AdminSec.CloseAll" : "AdminSec.OpenAll")}</button>
+      <button type="button" class="ms-mej-push" data-ms="open">
+        <i class="fa-solid fa-door-open"></i> ${t("AdminSec.OpenAll")}</button>
       <button type="button" data-ms="preview"><i class="fa-solid fa-cart-shopping"></i> ${t("Preview")}</button>`;
     nav.after(bar);
   }

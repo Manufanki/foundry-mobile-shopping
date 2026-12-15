@@ -196,3 +196,16 @@ button.ms-item-name:hover { text-decoration: underline; }
 /* Monk's tabs never scroll (overflow hidden !important): let the shop details scroll for the Mobile Shopping section */
 .monks-journal-sheet.sheet .sheet-body .tab[data-tab="shop-details"] .tab-inner,
 .sheet-body .tab[data-tab="shop-details"] .tab-inner { overflow-y: auto !important; }
+
+/* close button: only in full screen (the window header is hidden there) */
+.ms-close { display: none; flex: 0 0 auto; width: 44px; min-height: 44px; font-size: 1.3rem; }
+.mobile-shopping.ms-full .ms-close { display: block; position: absolute; top: calc(0.4rem + env(safe-area-inset-top)); right: 0.5rem; }
+.mobile-shopping.ms-full .ms-head { padding-right: 3.5rem; }
+
+/* item sheet opened from the shop on phones: above the shop, full screen */
+.application.ms-over { z-index: 100001 !important; }
+.application.ms-over-full {
+  position: fixed !important; inset: 0 !important; transform: none !important;
+  width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important;
+  border-radius: 0 !important; margin: 0 !important;
+}
