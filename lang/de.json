@@ -92,7 +92,7 @@
       "OverLimit": "Achtung: Das Verkaufslimit von {limit} pro Tag wird überschritten (heute schon {sold})."
     },
     "AdminSec": {
-      "EnableText": "Mobile Shopping für diesen Laden",
+      "EnableText": "Freigeben",
       "EnableHint": "Spieler öffnen den Laden durch Klick auf seine Notiz in der Szene. Setzt die Standard-Berechtigung des Journals mindestens auf „Eingeschränkt“. Ort, Preisstufe und fehlende Waren gelten sofort, der Vorrat bleibt dabei erhalten.",
       "OpenAll": "Laden für alle öffnen",
       "CloseAll": "Laden für alle schließen",

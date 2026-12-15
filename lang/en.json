@@ -92,7 +92,7 @@
       "OverLimit": "Warning: the daily selling limit of {limit} is exceeded (already {sold} today)."
     },
     "AdminSec": {
-      "EnableText": "Mobile Shopping for this shop",
+      "EnableText": "Enabled",
       "EnableHint": "Players open the shop by clicking its note in the scene. Raises the journal's default permission to at least Limited. Location, price level and missing goods apply at once and keep the stock.",
       "OpenAll": "Open shop for everyone",
       "CloseAll": "Close shop for everyone",
