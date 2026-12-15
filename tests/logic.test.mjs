@@ -139,10 +139,10 @@ test("configure keeps the stock with vorrat 'keep', restock onlyUsed removes sec
   assert.equal(r.items.a.flags["monks-enhanced-journal"].quantity, 3);
 });
 
-test("defaultCash: only premium expensive shops can pay for a legendary item", () => {
+test("defaultCash: only premium shops can pay for a legendary item", () => {
   const legendaryPayout = 200000 * 100 / 2;
-  assert.ok(L.defaultCash("gehoben", "teuer") >= legendaryPayout);
-  assert.ok(L.defaultCash("gehoben", "normal") < legendaryPayout);
-  assert.equal(L.defaultCash("laendlich", "normal"), 200 * 100);
-  assert.equal(L.defaultCash(undefined, undefined), 5000 * 100);
+  assert.ok(L.defaultCash("gehoben", "normal") >= legendaryPayout);
+  assert.ok(L.defaultCash("staedtisch", "teuer") < legendaryPayout);
+  assert.equal(L.defaultCash("laendlich", "normal"), 400 * 100);
+  assert.equal(L.defaultCash(undefined, undefined), 10000 * 100);
 });
