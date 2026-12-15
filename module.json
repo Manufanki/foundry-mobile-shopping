@@ -1,0 +1,23 @@
+{
+  "id": "mobile-shopping",
+  "title": "Mobile Shopping",
+  "description": "Web-shop style shopping for dnd5e players on PC and phone: see your money, put goods from a shop into the cart, pay at the checkout and sell items for half their value. Reads the shops of Monk's Enhanced Journal; every purchase is carried out by the GM's client.",
+  "version": "0.1.0",
+  "authors": [{ "name": "Manufanki", "url": "https://github.com/Manufanki" }],
+  "compatibility": { "minimum": "13", "verified": "13" },
+  "relationships": {
+    "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "5.0.0" } }],
+    "recommends": [{ "id": "monks-enhanced-journal", "type": "module", "reason": "The shops (journal pages of type shop) come from Monk's Enhanced Journal." }]
+  },
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/mobile-shopping.css"],
+  "languages": [
+    { "lang": "de", "name": "Deutsch", "path": "lang/de.json" },
+    { "lang": "en", "name": "English", "path": "lang/en.json" }
+  ],
+  "socket": true,
+  "url": "https://github.com/Manufanki/foundry-mobile-shopping",
+  "manifest": "https://github.com/Manufanki/foundry-mobile-shopping/releases/latest/download/module.json",
+  "download": "https://github.com/Manufanki/foundry-mobile-shopping/releases/download/v0.1.0/module.zip",
+  "bugs": "https://github.com/Manufanki/foundry-mobile-shopping/issues"
+}

@@ -1,0 +1,197 @@
+/* ============================================================
+   Mobile Shopping
+   ============================================================ */
+
+.mobile-shopping {
+  --ms-accent: #8a1c1c;
+  --ms-accent-ink: #fff;
+  --ms-ok: #2e7d32;
+  --ms-warn: #b26a00;
+  --ms-bg: var(--color-cool-5, #f4f1ea);
+  --ms-card: var(--color-cool-4, rgba(255, 255, 255, 0.06));
+  --ms-line: var(--color-border, rgba(127, 127, 127, 0.35));
+  --ms-muted: var(--color-text-secondary, #8a8a8a);
+  min-width: 340px;
+}
+.mobile-shopping .window-content {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.mobile-shopping * { box-sizing: border-box; }
+.mobile-shopping button { cursor: pointer; }
+.mobile-shopping img { border: none; }
+
+/* ---------- head ---------- */
+.ms-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--ms-line);
+}
+.ms-head-title { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 auto; min-width: 0; font-size: 1.15rem; font-weight: bold; }
+.ms-head-title img { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; }
+.ms-head-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-badge { font-size: 0.75rem; font-weight: normal; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--ms-accent); color: var(--ms-accent-ink); white-space: nowrap; }
+.ms-purse { display: flex; align-items: center; gap: 0.4rem; font-size: 1rem; }
+.ms-purse i { color: #c9a227; }
+.ms-purse select { width: auto; max-width: 12rem; }
+.ms-back { flex: 0 0 auto; }
+
+/* ---------- messages ---------- */
+.ms-msg { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0.9rem 0; padding: 0.5rem 0.75rem; border-radius: 6px; }
+.ms-msg span { flex: 1; }
+.ms-msg button { flex: 0 0 auto; width: auto; background: none; border: none; }
+.ms-error { background: rgba(178, 34, 34, 0.15); border: 1px solid rgba(178, 34, 34, 0.5); }
+.ms-notice { background: rgba(178, 106, 0, 0.15); border: 1px solid rgba(178, 106, 0, 0.5); }
+.ms-warn { color: var(--ms-warn); font-weight: bold; }
+.ms-hint { color: var(--ms-muted); font-size: 0.85rem; margin: 0.4rem 0; }
+.ms-empty { text-align: center; color: var(--ms-muted); padding: 2rem 1rem; }
+
+/* ---------- main & nav ---------- */
+.ms-main { flex: 1 1 auto; overflow-y: auto; padding: 0.75rem 0.9rem 1rem; -webkit-overflow-scrolling: touch; }
+.ms-nav { display: flex; gap: 0.25rem; padding: 0.4rem; border-top: 1px solid var(--ms-line); }
+.ms-nav button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.4rem; position: relative; min-height: 44px; }
+.ms-nav button.active { background: var(--ms-accent); color: var(--ms-accent-ink); }
+.ms-count { position: absolute; top: 2px; right: 8px; min-width: 1.3rem; padding: 0 0.3rem; border-radius: 999px; background: #c9a227; color: #111; font-size: 0.75rem; line-height: 1.3rem; }
+
+/* ---------- shops ---------- */
+.ms-shops { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.75rem; }
+.ms-shop-card { display: flex; flex-direction: column; align-items: stretch; gap: 0.3rem; height: auto; padding: 0.6rem; text-align: left; border-radius: 10px; }
+.ms-shop-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; }
+.ms-shop-card.closed { opacity: 0.6; }
+.ms-shop-name { font-weight: bold; font-size: 1.05rem; }
+.ms-shop-state { font-size: 0.85rem; color: var(--ms-muted); display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+.ms-tag { font-size: 0.75rem; padding: 0.05rem 0.4rem; border-radius: 4px; border: 1px solid var(--ms-line); margin-right: 0.25rem; }
+.ms-tag.on { border-color: var(--ms-ok); color: var(--ms-ok); }
+.ms-tag.push { border-color: var(--ms-accent); color: var(--ms-accent); }
+
+/* ---------- tabs & toolbar ---------- */
+.ms-tabs { display: flex; gap: 0.3rem; margin-bottom: 0.6rem; }
+.ms-tabs button { flex: 1; min-height: 40px; }
+.ms-tabs button.active { background: var(--ms-accent); color: var(--ms-accent-ink); }
+.ms-toolbar { display: flex; gap: 0.5rem; margin-bottom: 0.7rem; flex-wrap: wrap; }
+.ms-toolbar .ms-search { flex: 2 1 12rem; min-height: 36px; }
+.ms-toolbar select { flex: 1 1 8rem; min-height: 36px; }
+
+/* ---------- items (grid on PC) ---------- */
+.ms-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.6rem; }
+.ms-item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  grid-template-areas: "img body" "buy buy";
+  gap: 0.5rem 0.7rem;
+  padding: 0.6rem;
+  border: 1px solid var(--ms-line);
+  border-radius: 10px;
+  background: var(--ms-card);
+}
+.ms-item-img { grid-area: img; padding: 0; border: none; background: none; width: 64px; height: 64px; }
+.ms-item-img img { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; }
+.ms-item-body { grid-area: body; min-width: 0; }
+.ms-item-name { display: block; width: 100%; padding: 0; border: none; background: none; text-align: left; font-weight: bold; font-size: 1rem; line-height: 1.25; height: auto; }
+button.ms-item-name:hover { text-decoration: underline; }
+.ms-item-meta, .ms-item-stock { font-size: 0.8rem; color: var(--ms-muted); }
+.ms-item-buy { grid-area: buy; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.ms-price { font-weight: bold; font-size: 1.05rem; white-space: nowrap; }
+.ms-add { width: auto; min-height: 40px; padding: 0 0.8rem; background: var(--ms-accent); color: var(--ms-accent-ink); border: none; border-radius: 8px; }
+.ms-off { color: var(--ms-muted); font-style: italic; }
+.ms-item.is-locked, .ms-item.is-soldout { opacity: 0.55; }
+.ms-item.is-hidden { outline: 2px dashed var(--ms-line); }
+.ms-icon { width: 40px; min-height: 40px; flex: 0 0 auto; }
+
+.ms-stepper { display: inline-flex; align-items: center; gap: 0.25rem; }
+.ms-stepper button { width: 40px; min-height: 40px; }
+.ms-stepper input { width: 3.5rem; min-height: 40px; text-align: center; }
+
+/* ---------- cart ---------- */
+.ms-cart h3, .ms-receipt h3 { margin: 0.8rem 0 0.4rem; border: none; }
+.ms-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.ms-lines li { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem; border: 1px solid var(--ms-line); border-radius: 8px; flex-wrap: wrap; }
+.ms-lines img { width: 36px; height: 36px; object-fit: contain; }
+.ms-line-name { flex: 1 1 8rem; min-width: 0; }
+.ms-line-sum { font-weight: bold; white-space: nowrap; min-width: 6rem; text-align: right; }
+.ms-totals { margin: 0.8rem 0; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid var(--ms-line); }
+.ms-totals > div { display: flex; justify-content: space-between; padding: 0.15rem 0; }
+.ms-after { font-weight: bold; font-size: 1.1rem; border-top: 1px solid var(--ms-line); margin-top: 0.3rem; padding-top: 0.4rem !important; }
+.ms-after.neg { color: firebrick; }
+.ms-checkout { width: 100%; min-height: 48px; font-size: 1.1rem; background: var(--ms-ok); color: #fff; border: none; border-radius: 10px; }
+.ms-checkout:disabled { opacity: 0.5; }
+.ms-receipt-head { font-size: 1.3rem; font-weight: bold; color: var(--ms-ok); text-align: center; margin: 0.5rem 0 1rem; }
+
+/* ---------- detail modal & busy ---------- */
+.ms-modal, .ms-busy { position: absolute; inset: 0; z-index: 10; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.ms-modal-box { position: relative; width: min(640px, 100%); max-height: 100%; overflow-y: auto; padding: 1rem; border-radius: 12px; background: var(--color-cool-5, #1f1f1f); color: var(--color-text-primary, inherit); }
+.ms-modal-close { position: absolute; top: 0.5rem; right: 0.5rem; width: 40px; min-height: 40px; }
+.ms-detail-head { display: flex; gap: 0.8rem; align-items: center; margin-bottom: 0.6rem; padding-right: 2.5rem; }
+.ms-detail-head img { width: 72px; height: 72px; object-fit: contain; }
+.ms-detail-head h2 { margin: 0; border: none; }
+.ms-busy > div { text-align: center; color: #fff; font-size: 1.1rem; }
+.ms-busy i { font-size: 2rem; }
+
+/* ---------- admin ---------- */
+.ms-admin fieldset { border: 1px solid var(--ms-line); border-radius: 8px; margin: 0 0 0.8rem; padding: 0.5rem 0.8rem 0.8rem; }
+.ms-admin legend { font-weight: bold; padding: 0 0.3rem; }
+.ms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.5rem 0.8rem; margin-bottom: 0.6rem; }
+.ms-grid label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.85rem; }
+.ms-check { display: flex !important; flex-direction: row !important; align-items: center; gap: 0.4rem; }
+.ms-users { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-bottom: 0.5rem; }
+.ms-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.ms-row button, .ms-admin fieldset > button { width: auto; padding: 0 1rem; min-height: 38px; }
+.ms-log { list-style: none; padding: 0; margin: 0; max-height: 14rem; overflow-y: auto; font-size: 0.85rem; }
+.ms-log li { padding: 0.2rem 0; border-bottom: 1px solid var(--ms-line); }
+.ms-log span { color: var(--ms-muted); }
+
+/* ---------- journal directory button & chat ---------- */
+.ms-dir-button { flex: 1 1 100%; }
+.ms-confirm-lines, .ms-chat-receipt ul { margin: 0.4rem 0; padding-left: 1.1rem; }
+.ms-confirm-lines span, .ms-chat-receipt li span { float: right; }
+
+/* ============================================================
+   Full screen (phones, tablets, Mobile Character Sheet)
+   ============================================================ */
+.mobile-shopping.ms-full {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+  z-index: 100000 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+}
+.mobile-shopping.ms-full .window-header { display: none; }
+.mobile-shopping.ms-full .window-resize-handle { display: none; }
+.mobile-shopping.ms-full .window-content { height: 100%; padding-top: env(safe-area-inset-top); font-size: 16px; }
+.mobile-shopping.ms-full .ms-head { position: sticky; top: 0; z-index: 2; }
+.mobile-shopping.ms-full .ms-items { grid-template-columns: 1fr; }
+.mobile-shopping.ms-full .ms-nav { padding-bottom: calc(0.4rem + env(safe-area-inset-bottom)); }
+.mobile-shopping.ms-full .ms-nav button { flex-direction: column; gap: 0.1rem; font-size: 0.8rem; min-height: 52px; }
+.mobile-shopping.ms-full .ms-nav button i { font-size: 1.2rem; }
+.mobile-shopping.ms-full .ms-purse { width: 100%; justify-content: space-between; }
+.mobile-shopping.ms-full .ms-item { grid-template-columns: 56px 1fr; }
+.mobile-shopping.ms-full .ms-item-img, .mobile-shopping.ms-full .ms-item-img img { width: 56px; height: 56px; }
+.mobile-shopping.ms-full input, .mobile-shopping.ms-full select { font-size: 16px; } /* no zoom on iOS */
+
+/* Banner in Mobile Character Sheet mode while the GM keeps a shop open */
+#ms-banner.ms-banner-bar {
+  position: fixed !important;
+  left: 0; right: 0;
+  top: calc(var(--mcs-topbar, 46px) + env(safe-area-inset-top));
+  z-index: 99995 !important;
+  display: flex; flex-direction: column; gap: 2px;
+  min-width: 0; min-height: 0;
+  padding: 0; margin: 0;
+  border: none; border-radius: 0; box-shadow: none;
+  background: transparent;
+}
+#ms-banner button {
+  width: 100%; min-height: 40px; border: none; border-radius: 0;
+  background: #8a1c1c; color: #fff; font-size: 15px; font-weight: bold;
+}

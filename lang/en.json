@@ -1,0 +1,197 @@
+{
+  "MOBILESHOPPING": {
+    "Title": "Mobile Shopping",
+    "Shops": "Shops",
+    "Shop": "Shop",
+    "CartAndCheckout": "Cart & checkout",
+    "Character": "Character",
+    "YourMoney": "Your money",
+    "MoneyAfter": "Money after",
+    "MoneyNow": "Your money now",
+    "Total": "Total",
+    "Payout": "Payout",
+    "Buy": "Buy",
+    "Sell": "Sell",
+    "Admin": "Manage",
+    "Search": "Search …",
+    "AllTypes": "All types",
+    "Sort": {
+      "name": "Name",
+      "price": "Price ascending",
+      "priceDesc": "Price descending"
+    },
+    "AddToCart": "Add to cart",
+    "SellAdd": "Add to sale",
+    "Remove": "Remove",
+    "Close": "Close",
+    "Unavailable": "Not available",
+    "SoldOut": "Sold out",
+    "InStock": "In stock: {n}",
+    "Unlimited": "In stock",
+    "SecondHand": "second hand",
+    "HiddenForPlayers": "hidden from players",
+    "YouHave": "You have {n}",
+    "Equipped": "equipped",
+    "Open": "Open",
+    "Closed": "Closed",
+    "Enabled": "enabled",
+    "NotEnabled": "not enabled",
+    "Pushed": "opened for players",
+    "Offline": "offline",
+    "BackToSheet": "Back to sheet",
+    "Banner": "Shop open: {shop}",
+    "ToggleUnsellable": "Toggle not for sale",
+    "StockFormula": "Stock (dice formula)",
+    "UnlimitedPlaceholder": "empty = unlimited",
+    "Pay": "Pay",
+    "SellNow": "Sell",
+    "ContinueShopping": "Continue shopping",
+    "Coin": {
+      "gp": "gp",
+      "sp": "sp",
+      "cp": "cp"
+    },
+    "Ort": {
+      "label": "Location",
+      "alle": "All goods",
+      "begrenzt": "Limited supply",
+      "laendlich": "Rural",
+      "staedtisch": "Urban",
+      "gehoben": "Premium"
+    },
+    "Stufe": {
+      "label": "Price level",
+      "guenstig": "Cheap",
+      "normal": "Normal",
+      "teuer": "Expensive"
+    },
+    "Fehlend": {
+      "label": "Goods not available here",
+      "verstecken": "hide",
+      "sperren": "lock (visible, not buyable)"
+    },
+    "Config": {
+      "Set": "Set to",
+      "HeavySale": "Heavy sale (daily)",
+      "SellLimit": "Selling limit (daily)"
+    },
+    "Unsellable": {
+      "type": "cannot be sold",
+      "unsellable": "not for sale",
+      "equipped": "unequip first",
+      "worthless": "worthless"
+    },
+    "Receipt": {
+      "Title": "Thank you for your purchase!",
+      "Bought": "Bought",
+      "Sold": "Sold",
+      "Buy": "Purchase: {shop}",
+      "Sell": "Sale: {shop}"
+    },
+    "Log": {
+      "bought": "bought",
+      "sold": "sold"
+    },
+    "Confirm": {
+      "Accept": "Accept",
+      "Decline": "Decline",
+      "BuyTitle": "Purchase request: {shop}",
+      "SellTitle": "Sale request: {shop}",
+      "BuyText": "{user} wants to buy for <strong>{actor}</strong>:",
+      "SellText": "{user} wants to sell from <strong>{actor}</strong>:",
+      "OverLimit": "Warning: the daily selling limit of {limit} is exceeded (already {sold} today)."
+    },
+    "Menu": {
+      "Open": "Mobile Shopping: open shop",
+      "Enable": "Mobile Shopping: enable",
+      "Disable": "Mobile Shopping: disable",
+      "OpenAll": "Open shop for everyone",
+      "CloseAll": "Close shop for everyone",
+      "Restock": "Reset stock …"
+    },
+    "AdminSec": {
+      "Release": "Release",
+      "EnableText": "Enable this shop for Mobile Shopping",
+      "EnableHint": "Players on PC see enabled shops in the shop list. Enabling raises the journal's default permission to at least Limited.",
+      "Push": "Open for players",
+      "OpenAll": "Open shop for everyone",
+      "CloseAll": "Close shop for everyone",
+      "PushHint": "Opens the shop for the selected players, also on top of the Mobile Character Sheet, where this is the only way to shop.",
+      "IsPushed": "The shop is currently open for players.",
+      "Configure": "Location and price level",
+      "Apply": "Apply",
+      "Restock": "Reset stock",
+      "RestockNow": "Reset stock",
+      "RemoveUsed": "Remove second-hand goods",
+      "ByRarity": "Grade by rarity",
+      "Log": "Log",
+      "NoLog": "No purchases or sales yet.",
+      "Journal": "Keep managing goods, prices and purchase mode in Monk's Enhanced Journal (\"{name}\")."
+    },
+    "Restock": {
+      "Chat": "{shop}: stock rerolled ({rolled} goods, {removed} second-hand removed).",
+      "Done": "New stock: {rolled} goods, {removed} second-hand removed.",
+      "Preview": "{rolled} goods will be rerolled ({formula}).",
+      "PreviewUsed": "{n} second-hand goods will be removed."
+    },
+    "Info": {
+      "OnlyGM": "The shop opens when the GM opens it for you.",
+      "NoCharacter": "You have no character of your own.",
+      "NoShops": "No shop is open right now.",
+      "NoShopsGM": "No shops in this world. Import a shop (Monk's Enhanced Journal, type shop).",
+      "ShopClosed": "The shop is closed.",
+      "NoItems": "No goods found.",
+      "NothingToSell": "Your character has nothing to sell.",
+      "SellHint": "The merchant pays {pct}% of the real value.",
+      "CartEmpty": "Your cart is empty.",
+      "CartAdjusted": "The stock changed, your cart was adjusted.",
+      "NeedsConfirm": "The GM confirms the purchase.",
+      "Waiting": "Waiting for the GM to confirm …",
+      "Working": "Please wait …",
+      "SoldButNotBought": "The sale went through, the purchase did not.",
+      "NoDescription": "No description.",
+      "Pushed": "\"{shop}\" is open for the players.",
+      "Configured": "Applied: {available} goods available, {missing} not."
+    },
+    "Error": {
+      "NoGM": "No GM online. Shopping only works while a GM is logged in.",
+      "Timeout": "No answer from the GM.",
+      "NoShop": "Shop not found.",
+      "NotEnabled": "This shop is not enabled.",
+      "Closed": "The shop is closed.",
+      "NotYourCharacter": "This is not your character.",
+      "NotAvailable": "\"{name}\" is not available.",
+      "Stock": "Only {n} of \"{name}\" left.",
+      "Money": "Not enough money.",
+      "EmptyCart": "The cart is empty.",
+      "Declined": "The GM declined.",
+      "BuyLocked": "Nobody can buy here right now.",
+      "SellLocked": "This merchant does not buy anything.",
+      "ItemGone": "An item is gone.",
+      "SellQuantity": "You don't have that many \"{name}\".",
+      "Formula": "Invalid dice formula: {f}"
+    },
+    "Settings": {
+      "buybackFactor": {
+        "name": "Buyback factor",
+        "hint": "Share of the real value merchants pay for items (0.5 = half price)."
+      },
+      "confirmAlways": {
+        "name": "Always confirm",
+        "hint": "Every purchase and sale needs the GM's confirmation, even if the shop is set to free."
+      },
+      "receiptChat": {
+        "name": "Receipt in chat",
+        "hint": "Whisper a receipt to player and GM after each purchase or sale."
+      },
+      "playerButton": {
+        "name": "Shops button for players",
+        "hint": "Shows players on PC a Shops button in the journal directory. Never shown in the Mobile Character Sheet."
+      },
+      "mobileWidth": {
+        "name": "Width for the mobile view",
+        "hint": "Up to this window width (px) the shop opens full screen."
+      }
+    }
+  }
+}
