@@ -34,7 +34,7 @@ export class ShopApp extends ApplicationV2 {
     position: { width: 940, height: 720 },
     actions: {
       view: ShopApp.#onView,
-      tab: ShopApp.#onTab,
+      msTab: ShopApp.#onTab,
       add: ShopApp.#onAdd,
       dec: ShopApp.#onDec,
       remove: ShopApp.#onRemove,
@@ -259,7 +259,7 @@ export class ShopApp extends ApplicationV2 {
 
   #tabs() {
     const page = this.page;
-    const tab = (id, icon, label) => `<button type="button" class="${this.state.tab === id ? "active" : ""}" data-action="tab" data-tab="${id}"><i class="fa-solid ${icon}"></i> ${label}</button>`;
+    const tab = (id, icon, label) => `<button type="button" class="${this.state.tab === id ? "active" : ""}" data-action="msTab" data-ms-tab="${id}"><i class="fa-solid ${icon}"></i> ${label}</button>`;
     const sellOk = game.user.isGM || S.selling(page) !== "locked";
     return `<div class="ms-tabs">${tab("buy", "fa-bag-shopping", t("Buy"))}${sellOk ? tab("sell", "fa-hand-holding-dollar", t("Sell")) : ""}</div>`;
   }
@@ -412,7 +412,7 @@ export class ShopApp extends ApplicationV2 {
   }
 
   static #onTab(event, target) {
-    this.state.tab = target.dataset.tab;
+    this.state.tab = target.dataset.msTab;
     this.render();
   }
 

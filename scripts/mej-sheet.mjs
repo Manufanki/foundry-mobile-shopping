@@ -70,6 +70,7 @@ export function injectShopSheet(app, element) {
       <details class="ms-mej-log"><summary>${t("AdminSec.Log")} (${log.length})</summary>${log.length ? `<ul>${log.map(l =>
         `<li><span>${new Date(l.zeit).toLocaleString()}</span> <strong>${esc(l.actor)}</strong> (${esc(l.user)}) ${t(l.art === "buy" ? "Log.bought" : "Log.sold")}: ${l.waren.map(w => `${w.n}× ${esc(w.name)}`).join(", ")} – ${esc(L.formatCopper(l.copper, coinLabels()))}</li>`).join("")}</ul>` : `<p class="ms-hint">${t("AdminSec.NoLog")}</p>`}</details>`;
     tab.append(sec);
+    tab.style.overflowY = "auto";
   }
 
   // ---- events: keep them away from Monk's form (no submit, no re-render while typing)

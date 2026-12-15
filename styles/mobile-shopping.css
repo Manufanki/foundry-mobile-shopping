@@ -193,6 +193,6 @@ button.ms-item-name:hover { text-decoration: underline; }
 .ms-mej-row button { width: auto; padding: 0 1rem; }
 .ms-mej-log ul { list-style: none; padding: 0; margin: 0.3rem 0; max-height: 12rem; overflow-y: auto; font-size: 0.85rem; }
 .ms-mej-log li { padding: 0.15rem 0; border-bottom: 1px solid rgba(127, 127, 127, 0.3); }
-/* Monk's shop details tab does not scroll by itself: make room for the Mobile Shopping section */
-.tab[data-tab="shop-details"]:has(.ms-mej-details) { overflow-y: auto; }
-.tab[data-tab="shop-details"] .tab-inner:has(.ms-mej-details) { overflow-y: auto; height: auto; min-height: 100%; }
+/* Monk's tabs never scroll (overflow hidden !important): let the shop details scroll for the Mobile Shopping section */
+.monks-journal-sheet.sheet .sheet-body .tab[data-tab="shop-details"] .tab-inner,
+.sheet-body .tab[data-tab="shop-details"] .tab-inner { overflow-y: auto !important; }
