@@ -464,6 +464,21 @@ export class ShopApp extends ApplicationV2 {
   static async #onDetail(event, target) {
     const it = S.shopItems(this.page)[target.dataset.id];
     if ( !it ) return;
+    // The item's own sheet (dnd5e popup), as a temporary read-only copy of the shop item.
+    try {
+      const data = L.itemForActor(it, 1);
+      data._id = foundry.utils.randomID();
+      data.ownership = { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER };
+      const cp = L.itemCost(it);
+      data.system.price = cp % 100 === 0 ? { value: cp / 100, denomination: "gp" }
+        : cp % 10 === 0 ? { value: cp / 10, denomination: "sp" } : { value: cp, denomination: "cp" };
+      const item = new Item.implementation(data);
+      await item.sheet.render({ force: true, editable: false, mode: 1 });
+      if ( this.isMobileView() ) item.sheet.element?.style?.setProperty("z-index", "100001");
+      return;
+    } catch(err) {
+      console.warn("mobile-shopping | item sheet failed, using the description popup", err);
+    }
     const TextEditor = foundry.applications.ux.TextEditor.implementation;
     const html = await TextEditor.enrichHTML(it.system?.description?.value ?? "", { secrets: false });
     this.state.detail = { id: target.dataset.id, html: html || `<p>${t("Info.NoDescription")}</p>` };
