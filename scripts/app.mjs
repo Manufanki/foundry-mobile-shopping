@@ -334,7 +334,7 @@ export class ShopApp extends ApplicationV2 {
         <div class="ms-item-buy"><div class="ms-price">${reason ? "–" : esc(money(unit))}</div>${ctrl}${gm}</div>
       </article>`;
     }).join("");
-    return `<p class="ms-hint">${t("Info.SellHint", { pct: Math.round(factor * 100) })}</p><div class="ms-items">${rows}</div>`;
+    return `<p class="ms-hint">${t("Info.SellHint", { pct: Math.round(factor * 100) })} ${t("Info.Cash", { cash: esc(money(S.cash(page))) })}</p><div class="ms-items">${rows}</div>`;
   }
 
   #cart(page, actor) {
@@ -376,8 +376,9 @@ export class ShopApp extends ApplicationV2 {
         <div class="ms-after ${after < 0 ? "neg" : ""}"><span>${t("MoneyAfter")}</span><span>${after < 0 ? "−" : ""}${esc(money(Math.abs(after)))}</span></div>
       </div>
       ${after < 0 ? `<p class="ms-warn">${t("Error.Money")}</p>` : ""}
+      ${sellTotal > S.cash(page) ? `<p class="ms-warn">${t("Error.Cash", { cash: esc(money(S.cash(page))) })}</p>` : ""}
       ${needsOk ? `<p class="ms-hint">${t("Info.NeedsConfirm")}</p>` : ""}
-      <button type="button" class="ms-checkout" data-action="checkout" ${after < 0 ? "disabled" : ""}><i class="fa-solid fa-cash-register"></i> ${t(buyRows.length ? "Pay" : "SellNow")}</button>
+      <button type="button" class="ms-checkout" data-action="checkout" ${after < 0 || sellTotal > S.cash(page) ? "disabled" : ""}><i class="fa-solid fa-cash-register"></i> ${t(buyRows.length ? "Pay" : "SellNow")}</button>
     </section>`;
   }
 

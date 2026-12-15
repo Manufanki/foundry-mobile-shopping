@@ -123,7 +123,8 @@
       "Working": "Bitte warten …",
       "SoldButNotBought": "Der Verkauf ist erledigt, der Einkauf nicht.",
       "NoDescription": "Keine Beschreibung.",
-      "Configured": "Eingestellt: {available} Waren verfügbar, {missing} nicht."
+      "Configured": "Eingestellt: {available} Waren verfügbar, {missing} nicht.",
+      "Cash": "Kasse des Händlers: {cash}."
     },
     "Error": {
       "NoGM": "Keine Spielleitung online. Einkaufen geht nur, wenn eine Spielleitung eingeloggt ist.",
@@ -141,7 +142,8 @@
       "SellLocked": "Dieser Händler kauft nichts an.",
       "ItemGone": "Ein Gegenstand ist nicht mehr da.",
       "SellQuantity": "Von „{name}“ hast du nicht so viele.",
-      "Formula": "Ungültige Würfelformel: {f}"
+      "Formula": "Ungültige Würfelformel: {f}",
+      "Cash": "Der Händler hat nicht genug Geld. In seiner Kasse sind nur {cash}."
     },
     "Settings": {
       "buybackFactor": {
@@ -161,6 +163,10 @@
         "hint": "Bis zu dieser Fensterbreite (px) öffnet sich der Shop ganzseitig."
       }
     },
-    "Preview": "Shop ansehen"
+    "Preview": "Shop ansehen",
+    "Cash": {
+      "label": "Kasse des Händlers (GM)",
+      "hint": "So viel kann der Händler für Ankäufe zahlen. Verkäufe der Spieler an ihn senken die Kasse, Einkäufe erhöhen sie. Ort oder Preisstufe ändern und Bestand zurücksetzen setzen sie auf den Standard dieses Ladentyps ({std} GM)."
+    }
   }
 }

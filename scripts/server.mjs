@@ -201,7 +201,10 @@ async function buy(msg) {
   }
   if ( create.length ) await actor.createEmbeddedDocuments("Item", create);
 
-  await S.writeItems(page, items, [], { [`flags.${MOD}.log`]: addLog(page, "buy", user, actor, receipt, total) });
+  await S.writeItems(page, items, [], {
+    [`flags.${MOD}.log`]: addLog(page, "buy", user, actor, receipt, total),
+    [`flags.${MOD}.kasse`]: S.cash(page) + total,
+  });
   await chatReceipt("buy", page, actor, user, receipt, total);
   return { ok: true, receipt, total, purse: L.purseCopper(purse) };
 }
@@ -216,6 +219,10 @@ async function sell(msg) {
 
   const mode = S.selling(page);
   if ( !user.isGM && mode === "locked" ) throw new Error(t("Error.SellLocked"));
+  const checkCash = sum => {
+    if ( sum > S.cash(page) ) throw new Error(t("Error.Cash", { cash: L.formatCopper(S.cash(page), lab) }));
+  };
+  checkCash(total);
   const limit = sellLimit(page);
   const over = limit !== null && soldToday(page) + total > limit;
   if ( !user.isGM && (mode === "confirm" || setting("confirmAlways") || over) ) {
@@ -227,6 +234,7 @@ async function sell(msg) {
        <p><strong>${t("Payout")}: ${esc(L.formatCopper(total, lab))}</strong></p>`);
     if ( !ok ) return { ok: false, declined: true, error: t("Error.Declined") };
     ({ rows, total } = checkSell(page, actor, msg.lines));
+    checkCash(total);
   }
 
   // shop: sold goods appear in the buy list
@@ -263,6 +271,7 @@ async function sell(msg) {
   await S.writeItems(page, items, [], {
     [`flags.${MOD}.log`]: addLog(page, "sell", user, actor, receipt, total),
     [`flags.${MOD}.verkauft`]: { day, copper: soldToday(page) + total },
+    [`flags.${MOD}.kasse`]: Math.max(0, S.cash(page) - total),
   });
   await chatReceipt("sell", page, actor, user, receipt, total);
   return { ok: true, receipt, total, purse: L.purseCopper(actor.system.currency) };
@@ -338,6 +347,8 @@ export async function configure(page, { ort = "alle", stufe = "normal", fehlend 
   await S.writeItems(page, items, [], {
     "text.content": kopf + text,
     [`flags.${AIM}.einstellung`]: { ort, stufe, fehlend, vorrat: keep ? !!old.vorrat : !!formula, formel: formula },
+    // a new shop type brings the standard cash of that type
+    [`flags.${MOD}.kasse`]: (old.ort !== ort || old.stufe !== stufe) ? L.defaultCash(ort, stufe) : S.cash(page),
   });
   return { available, missing };
 }
@@ -347,7 +358,10 @@ export async function restock(page, { formula = "1d4", byRarity = null, removeUs
   const before = S.shopItems(page);
   const { items, rolled, removed } = await L.restockItems(before, rollTotal, { formula, byRarity, removeUsed, onlyUsed });
   const gone = Object.keys(before).filter(id => !(id in items));
-  await S.writeItems(page, items, gone, onlyUsed ? {} : { [`flags.${MOD}.restock`]: { formula, byRarity, removeUsed } });
+  await S.writeItems(page, items, gone, onlyUsed ? {} : {
+    [`flags.${MOD}.restock`]: { formula, byRarity, removeUsed },
+    [`flags.${MOD}.kasse`]: L.defaultCash(S.einstellung(page)?.ort, S.einstellung(page)?.stufe),
+  });
   await ChatMessage.create({
     content: `<p>${esc(t("Restock.Chat", { shop: page.parent.name, rolled, removed }))}</p>`,
     whisper: game.users.filter(u => u.isGM).map(u => u.id),

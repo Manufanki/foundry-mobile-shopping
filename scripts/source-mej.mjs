@@ -3,6 +3,7 @@
  * A shop is a JournalEntry with one page whose flags["monks-enhanced-journal"].type is "shop".
  */
 import { MOD, MEJ, AIM } from "./constants.mjs";
+import * as L from "./logic.mjs";
 
 export function isShopPage(page) {
   return page?.documentName === "JournalEntryPage" && page.getFlag(MEJ, "type") === "shop";
@@ -55,6 +56,14 @@ export function isPushedFor(page, user) {
 /** Setting chosen with "Händler einstellen": { ort, stufe, fehlend, vorrat }. */
 export function einstellung(page) {
   return page?.getFlag(AIM, "einstellung") ?? null;
+}
+
+/** Merchant's cash in copper: stored value, else the standard for location and price level. */
+export function cash(page) {
+  const v = page?.getFlag(MOD, "kasse");
+  if ( Number.isFinite(v) ) return v;
+  const e = einstellung(page) ?? {};
+  return L.defaultCash(e.ort, e.stufe);
 }
 
 export function limits(page) {

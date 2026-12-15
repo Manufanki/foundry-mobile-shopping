@@ -59,6 +59,8 @@ export function injectShopSheet(app, element) {
       ${group(t("AdminSec.EnableText"), `<input type="checkbox" data-ms="enabled" ${S.isEnabled(page) ? "checked" : ""}>`, t("AdminSec.EnableHint"))}
       ${group(t("Ort.label"), `<select data-ms="ort">${options(Server.ORT_LABEL(), e.ort ?? "alle")}</select>`)}
       ${group(t("Stufe.label"), `<select data-ms="stufe">${options(Server.STUFE_LABEL(), e.stufe ?? "normal")}</select>`)}
+      ${group(t("Cash.label"), `<input type="number" min="0" step="1" data-ms="kasse" value="${Math.floor(S.cash(page) / 100)}">`,
+        t("Cash.hint", { std: L.defaultCash(e.ort, e.stufe) / 100 }))}
       ${group(t("Fehlend.label"), `<select data-ms="fehlend">${options({ verstecken: t("Fehlend.verstecken"), sperren: t("Fehlend.sperren") }, e.fehlend ?? "verstecken")}</select>`)}
       ${group(t("StockFormula"), `<input type="text" data-ms="formula" value="${esc(r.formula ?? e.formel ?? "1d4")}" placeholder="${esc(t("UnlimitedPlaceholder"))}">`)}
       ${group(t("AdminSec.ByRarity"), `<input type="checkbox" data-ms="useRarity" ${r.byRarity ? "checked" : ""}>`)}
@@ -103,6 +105,7 @@ async function onChange(ev, page, root) {
     });
     return ui.notifications.info(t("Info.Configured", r));
   }
+  if ( key === "kasse" ) return page.setFlag(MOD, "kasse", Math.max(0, Math.round((Number(ev.target.value) || 0) * 100)));
   if ( key === "useRarity" ) root.querySelector(".ms-mej-rarity")?.toggleAttribute("hidden", !ev.target.checked);
   if ( ["formula", "useRarity", "rar", "removeUsed"].includes(key) ) {
     await page.setFlag(MOD, "restock", restockOptions(root));

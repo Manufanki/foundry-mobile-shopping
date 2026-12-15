@@ -123,7 +123,8 @@
       "Working": "Please wait …",
       "SoldButNotBought": "The sale went through, the purchase did not.",
       "NoDescription": "No description.",
-      "Configured": "Applied: {available} goods available, {missing} not."
+      "Configured": "Applied: {available} goods available, {missing} not.",
+      "Cash": "Merchant's cash: {cash}."
     },
     "Error": {
       "NoGM": "No GM online. Shopping only works while a GM is logged in.",
@@ -141,7 +142,8 @@
       "SellLocked": "This merchant does not buy anything.",
       "ItemGone": "An item is gone.",
       "SellQuantity": "You don't have that many \"{name}\".",
-      "Formula": "Invalid dice formula: {f}"
+      "Formula": "Invalid dice formula: {f}",
+      "Cash": "The merchant does not have enough money. Only {cash} in the till."
     },
     "Settings": {
       "buybackFactor": {
@@ -161,6 +163,10 @@
         "hint": "Up to this window width (px) the shop opens full screen."
       }
     },
-    "Preview": "View shop"
+    "Preview": "View shop",
+    "Cash": {
+      "label": "Merchant's cash (gp)",
+      "hint": "What the merchant can pay for goods. Players selling lowers it, players buying raises it. Changing location or price level and resetting the stock set it to the standard of this shop type ({std} gp)."
+    }
   }
 }

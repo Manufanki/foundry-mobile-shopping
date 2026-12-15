@@ -2,7 +2,7 @@
   "id": "mobile-shopping",
   "title": "Mobile Shopping",
   "description": "Web-shop style shopping for dnd5e players on PC and phone: see your money, put goods from a shop into the cart, pay at the checkout and sell items for half their value. Players open a shop by clicking its map note or when the GM opens it for everyone. Reads the shops of Monk's Enhanced Journal and adds the GM settings to its Shop Details tab.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "authors": [{ "name": "Manufanki", "url": "https://github.com/Manufanki" }],
   "compatibility": { "minimum": "13", "verified": "13" },
   "relationships": {
@@ -18,6 +18,6 @@
   "socket": true,
   "url": "https://github.com/Manufanki/foundry-mobile-shopping",
   "manifest": "https://github.com/Manufanki/foundry-mobile-shopping/releases/latest/download/module.json",
-  "download": "https://github.com/Manufanki/foundry-mobile-shopping/releases/download/v0.2.1/module.zip",
+  "download": "https://github.com/Manufanki/foundry-mobile-shopping/releases/download/v0.3.0/module.zip",
   "bugs": "https://github.com/Manufanki/foundry-mobile-shopping/issues"
 }

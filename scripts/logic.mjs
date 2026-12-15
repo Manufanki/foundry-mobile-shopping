@@ -368,3 +368,18 @@ export function findShopEntry(items, actorItem) {
   }
   return null;
 }
+
+// ------------------------------------------------------------------ merchant's cash
+
+/**
+ * Standard cash of a merchant in gp by location and price level. A merchant can only pay for goods with the
+ * cash he has: selling to him lowers it, buying from him raises it. Only premium, expensive shops can pay
+ * the 100,000 gp a legendary item fetches at half its value (200,000 gp).
+ */
+export const KASSE_ORT = { begrenzt: 50, laendlich: 200, alle: 5000, staedtisch: 2000, gehoben: 50000 };
+export const KASSE_STUFE = { guenstig: 0.5, normal: 1, teuer: 2 };
+
+export function defaultCash(ort = "alle", stufe = "normal") {
+  const gp = (KASSE_ORT[ort] ?? KASSE_ORT.alle) * (KASSE_STUFE[stufe] ?? 1);
+  return Math.round(gp * 100);
+}

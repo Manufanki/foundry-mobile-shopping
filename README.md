@@ -23,6 +23,7 @@ Alles stellst du direkt im Laden von Monk's Enhanced Journal ein (Journal mit ei
   - *Mobile Shopping für diesen Laden*: Spieler öffnen den Shop durch Klick auf die Notiz des Ladens in der Szene. Setzt die Standard-Berechtigung mindestens auf „Eingeschränkt“.
   - *Ort*, *Preisstufe*, *Waren, die es hier nicht gibt*: gelten sofort, der Vorrat bleibt erhalten. Nutzt die Katalogwerte der Läden aus „Händler (Mittelerde)“, sonst Faktor 0,75 / 1,5.
   - *Vorrat (Würfelformel)*, *Nach Seltenheit staffeln*, *Waren aus zweiter Hand entfernen* und der Knopf **Bestand zurücksetzen**: würfelt für jede verfügbare Ware eine neue Anzahl. Leere Formel macht alle Waren unbegrenzt.
+  - *Kasse des Händlers*: So viel Geld hat der Händler für Ankäufe. Verkäufe der Spieler senken sie, Einkäufe erhöhen sie. Standard je Ladentyp (GM): Begrenzter Vorrat 50, Ländlich 200, Städtisch 2.000, Alle Waren 5.000, Gehoben 50.000, mal 0,5 bei Günstig und 2 bei Teuer. Ort oder Preisstufe ändern und Bestand zurücksetzen setzen die Kasse auf den Standard. So kauft nur ein gehobener, teurer Laden legendäre Gegenstände (halber Wert 100.000 GM).
   - *Protokoll* aller Käufe und Verkäufe.
 - Waren, Preise, Öffnungszeiten und Kaufart (Kauf anfordern / frei / gesperrt) bleiben wie gewohnt bei Monk's. Bei „Kauf anfordern“ bestätigst du jede Anfrage in einem Dialog. Verkäufe über dem Tageslimit brauchen immer eine Bestätigung.
 - **Unverkäuflich:** In „Shop ansehen“ → Verkaufen per Schloss-Symbol.
