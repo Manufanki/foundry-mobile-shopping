@@ -16,19 +16,20 @@ In der Welt **Mobile Shopping** aktivieren. Empfohlen: Monk's Enhanced Journal.
 
 ## Für die Spielleitung
 
-- Läden legst du wie gewohnt in Monk's Enhanced Journal an (Journal mit einer Seite vom Typ „Laden“): Waren, Preise, Vorrat, versteckt/gesperrt, Kaufart (bestätigen/frei/gesperrt).
-- **Freischalten:** Rechtsklick auf den Laden im Journal-Verzeichnis → „Mobile Shopping: freischalten“. Das setzt die Standard-Berechtigung mindestens auf „Eingeschränkt“.
-- **Laden für alle öffnen:** Rechtsklick → „Laden für alle öffnen“ oder im Reiter **Verwaltung** des Ladens (wahlweise nur für ausgewählte Spieler). Der Laden geht bei den Spielern auf, am Handy ganzseitig, auch über dem Mobile Character Sheet. „Laden für alle schließen“ schließt ihn wieder.
-- **Ort und Preisstufe:** Reiter Verwaltung → Ort (Begrenzter Vorrat, Ländlich, Städtisch, Gehoben), Preisstufe (Günstig, Normal, Teuer), fehlende Waren verstecken oder sperren, Vorrat würfeln. Nutzt die Katalogwerte der Läden aus „Händler (Mittelerde)“ (Modul abenteuer-in-mittelerde), sonst Faktor 0,75 / 1,5.
-- **Bestand zurücksetzen:** würfelt für jede verfügbare Ware eine neue Anzahl (Standard 1W4, wahlweise nach Seltenheit) und entfernt auf Wunsch Waren aus zweiter Hand.
-- **Bestätigen:** Bei Kaufart „bestätigen“ erscheint jede Anfrage als Dialog (Annehmen/Ablehnen). Verkäufe über dem Tageslimit des Ladens brauchen immer eine Bestätigung.
-- **Unverkäuflich:** Im Reiter Verkaufen (als SL mit gewähltem Charakter) per Schloss-Symbol.
-- **Protokoll** aller Käufe und Verkäufe im Reiter Verwaltung, Quittungen als Flüsternachricht im Chat.
+Alles stellst du direkt im Laden von Monk's Enhanced Journal ein (Journal mit einer Seite vom Typ „Laden“).
+
+- **Knopf unter den Reitern:** „Laden für alle öffnen“ öffnet den Shop bei allen Spielern als Fenster (am Handy ganzseitig). Danach heißt der Knopf „Laden für alle schließen“. „Shop ansehen“ zeigt dir die Spieleransicht.
+- **Reiter „Shop Details“, Abschnitt „Mobile Shopping“:**
+  - *Mobile Shopping für diesen Laden*: Spieler öffnen den Shop durch Klick auf die Notiz des Ladens in der Szene. Setzt die Standard-Berechtigung mindestens auf „Eingeschränkt“.
+  - *Ort*, *Preisstufe*, *Waren, die es hier nicht gibt*: gelten sofort, der Vorrat bleibt erhalten. Nutzt die Katalogwerte der Läden aus „Händler (Mittelerde)“, sonst Faktor 0,75 / 1,5.
+  - *Vorrat (Würfelformel)*, *Nach Seltenheit staffeln*, *Waren aus zweiter Hand entfernen* und der Knopf **Bestand zurücksetzen**: würfelt für jede verfügbare Ware eine neue Anzahl. Leere Formel macht alle Waren unbegrenzt.
+  - *Protokoll* aller Käufe und Verkäufe.
+- Waren, Preise, Öffnungszeiten und Kaufart (Kauf anfordern / frei / gesperrt) bleiben wie gewohnt bei Monk's. Bei „Kauf anfordern“ bestätigst du jede Anfrage in einem Dialog. Verkäufe über dem Tageslimit brauchen immer eine Bestätigung.
+- **Unverkäuflich:** In „Shop ansehen“ → Verkaufen per Schloss-Symbol.
 
 ## Für Spieler
 
-- **Am PC:** Knopf **Läden** im Journal-Verzeichnis (abschaltbar), oder wenn die SL den Laden öffnet.
-- **Am Handy mit Mobile Character Sheet:** Nur wenn die SL den Laden öffnet. Solange er offen ist, holt ein Balken „Laden geöffnet: …“ oben im Bogen ihn zurück.
+- Notiz des Ladens in der Szene anklicken, oder die Spielleitung öffnet den Laden für alle.
 - Kaufen: Waren suchen, filtern, antippen für Details, in den Warenkorb legen.
 - Verkaufen: eigene Gegenstände zum halben Wert (einstellbar) in den Warenkorb legen. Ausgerüstete Gegenstände erst ablegen.
 - Kasse: Summe, „Geld danach“, Bezahlen. Verkaufte Gegenstände tauchen danach im Laden als „aus zweiter Hand“ auf.
@@ -37,12 +38,11 @@ In der Welt **Mobile Shopping** aktivieren. Empfohlen: Monk's Enhanced Journal.
 
 ```js
 const api = game.modules.get("mobile-shopping").api;
-api.open(shopId?);                       // Fenster öffnen
+api.open(shopId);                        // Shop-Fenster öffnen
 api.openForAll(shopId, { users });       // SL: Laden bei Spielern öffnen
 api.closeForAll(shopId);
 api.configure(shopId, { ort, stufe, fehlend, vorrat });
 api.restock(shopId, { formula, byRarity, removeUsed });
-api.getShops(user);
 api.purchase({ pageUuid, actorUuid, lines });  // lines: { shopItemId: Anzahl }
 api.sell({ pageUuid, actorUuid, lines });      // lines: { actorItemId: Anzahl }
 ```

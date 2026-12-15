@@ -125,3 +125,16 @@ test("sold item becomes a second-hand shop entry", () => {
   assert.equal(L.findShopEntry({ z: { uuid: "Compendium.y.Item.ls", name: "x" } }, sold), "z");
   assert.equal(L.findShopEntry({ z: { name: "Langschwert", type: "weapon" } }, { name: "Langschwert", type: "weapon" }), "z");
 });
+
+test("configure keeps the stock with vorrat 'keep', restock onlyUsed removes second-hand goods only", async () => {
+  const items = {
+    a: { name: "A", type: "loot", flags: { "monks-enhanced-journal": { price: "10 gp", quantity: 3, remaining: 3 } } },
+    u: { name: "U", type: "loot", flags: { "monks-enhanced-journal": { price: "1 gp", quantity: 1 }, "mobile-shopping": { gebraucht: true } } },
+  };
+  const { items: c } = await L.configureItems(items, { vorrat: "keep" });
+  assert.equal(c.a.flags["monks-enhanced-journal"].quantity, 3);
+  const r = await L.restockItems(items, async () => 9, { onlyUsed: true });
+  assert.equal(r.removed, 1);
+  assert.equal(r.rolled, 0);
+  assert.equal(r.items.a.flags["monks-enhanced-journal"].quantity, 3);
+});

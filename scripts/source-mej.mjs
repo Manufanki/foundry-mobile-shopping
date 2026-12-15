@@ -2,7 +2,7 @@
  * All access to the shop data of Monk's Enhanced Journal lives here, so another data source can replace it later.
  * A shop is a JournalEntry with one page whose flags["monks-enhanced-journal"].type is "shop".
  */
-import { MOD, MEJ, AIM, LIMITED } from "./constants.mjs";
+import { MOD, MEJ, AIM } from "./constants.mjs";
 
 export function isShopPage(page) {
   return page?.documentName === "JournalEntryPage" && page.getFlag(MEJ, "type") === "shop";
@@ -59,21 +59,6 @@ export function einstellung(page) {
 
 export function limits(page) {
   return page?.getFlag(AIM, "haendler") ?? {};
-}
-
-/** All shops of the world the user may use. In Mobile Character Sheet mode only pushed shops count. */
-export function listShops(user, { pushedOnly = false } = {}) {
-  const pages = [];
-  for ( const journal of game.journal ) {
-    const page = shopPage(journal);
-    if ( !page ) continue;
-    if ( !user.isGM ) {
-      if ( !isEnabled(page) || !journal.testUserPermission(user, LIMITED) ) continue;
-      if ( pushedOnly && !isPushedFor(page, user) ) continue;
-    }
-    pages.push(page);
-  }
-  return pages.sort((a, b) => a.parent.name.localeCompare(b.parent.name, "de"));
 }
 
 /** Update the shop items; ids in `removed` are deleted. */

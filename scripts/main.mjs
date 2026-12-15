@@ -1,7 +1,8 @@
-import { MOD, t, esc, setting, mcsActive } from "./constants.mjs";
+import { MOD, LIMITED, t } from "./constants.mjs";
 import * as S from "./source-mej.mjs";
 import * as Server from "./server.mjs";
 import { ShopApp } from "./app.mjs";
+import { injectShopSheet } from "./mej-sheet.mjs";
 
 Hooks.once("init", () => {
   const reg = (key, data) => game.settings.register(MOD, key, { name: `MOBILESHOPPING.Settings.${key}.name`,
@@ -10,17 +11,14 @@ Hooks.once("init", () => {
     range: { min: 0, max: 1, step: 0.05 } });
   reg("confirmAlways", { scope: "world", config: true, type: Boolean, default: false });
   reg("receiptChat", { scope: "world", config: true, type: Boolean, default: true });
-  reg("playerButton", { scope: "world", config: true, type: Boolean, default: true,
-    onChange: () => ui.journal?.render() });
   reg("mobileWidth", { scope: "client", config: true, type: Number, default: 800 });
 
   game.modules.get(MOD).api = {
-    open: (shopId = null) => ShopApp.open(resolveUuid(shopId)),
+    open: shopId => ShopApp.open(resolveUuid(shopId)),
     openForAll: async (shopId, { users = null } = {}) => Server.openForAll(await pageOf(shopId), users),
     closeForAll: async shopId => Server.closeForAll(await pageOf(shopId)),
     configure: async (shopId, options) => Server.configure(await pageOf(shopId), options),
     restock: async (shopId, options) => Server.restock(await pageOf(shopId), options),
-    getShops: (user = game.user) => S.listShops(user, { pushedOnly: mcsActive() && !user.isGM }),
     purchase: req => Server.request("buy", req),
     sell: req => Server.request("sell", req),
   };
@@ -42,23 +40,60 @@ async function pageOf(shopId) {
   return page;
 }
 
+// ------------------------------------------------------------------ map notes: players open the shop by clicking its note
+
+/** The shop page behind a map note, if players may shop there. */
+function shopOfNote(note) {
+  const page = S.isShopPage(note?.page) ? note.page : S.shopPage(note?.entry);
+  if ( !page || !S.isEnabled(page) ) return null;
+  if ( !page.parent.testUserPermission(game.user, LIMITED) ) return null;
+  return page;
+}
+
+Hooks.on("activateNote", (note, options) => {
+  if ( game.user.isGM ) return true;
+  const page = shopOfNote(note);
+  if ( !page ) return true;
+  ShopApp.open(page.uuid);
+  return false;
+});
+
+Hooks.once("setup", () => {
+  // Players with "Limited" permission may click the note of an enabled shop (Monk's and core need "Observer").
+  const path = "foundry.canvas.placeables.Note.prototype._canView";
+  const canView = function(wrapped, ...args) {
+    if ( !game.user.isGM && shopOfNote(this) ) return true;
+    return wrapped(...args);
+  };
+  if ( game.modules.get("lib-wrapper")?.active ) libWrapper.register(MOD, path, canView, "MIXED");
+  else {
+    const proto = foundry.canvas.placeables.Note.prototype;
+    const old = proto._canView;
+    proto._canView = function(...args) {
+      return canView.call(this, old.bind(this), ...args);
+    };
+  }
+});
+
+// ------------------------------------------------------------------ GM opens / closes the shop for everyone
+
 Hooks.once("ready", () => {
   Server.registerSocket();
   Hooks.on(`${MOD}.open`, uuid => {
-    if ( game.user.isGM ) return;
-    ShopApp.open(uuid, { pushed: true });
-    renderBanner();
+    if ( !game.user.isGM ) ShopApp.open(uuid);
   });
-  Hooks.on(`${MOD}.close`, uuid => {
-    ShopApp.closeShop(uuid);
-    renderBanner();
-  });
-  renderBanner();
+  Hooks.on(`${MOD}.close`, uuid => ShopApp.closeShop(uuid));
   window.addEventListener("resize", foundry.utils.debounce(() => {
     const app = ShopApp.instance;
     if ( app?.rendered ) app.element.classList.toggle("ms-full", app.isMobileView());
   }, 200));
 });
+
+// ------------------------------------------------------------------ settings inside Monk's shop sheet
+
+// standalone sheet, and the sheet inside Monk's journal window (Monk's calls renderJournalPageSheet there)
+Hooks.on("renderShopSheet", (app, element) => injectShopSheet(app, element));
+Hooks.on("renderJournalPageSheet", (app, element) => injectShopSheet(app, element));
 
 // ------------------------------------------------------------------ live updates
 
@@ -70,9 +105,7 @@ function rerenderFor(page) {
 }
 
 Hooks.on("updateJournalEntryPage", page => {
-  if ( !S.isShopPage(page) ) return;
-  rerenderFor(page);
-  renderBanner();
+  if ( S.isShopPage(page) ) rerenderFor(page);
 });
 Hooks.on("updateJournalEntry", journal => {
   const page = S.shopPage(journal);
@@ -84,66 +117,4 @@ for ( const hook of ["updateActor", "createItem", "updateItem", "deleteItem"] ) 
     const app = ShopApp.instance;
     if ( app?.rendered && actor && app.actor?.id === actor.id ) app.render();
   });
-}
-
-// ------------------------------------------------------------------ entry points
-
-Hooks.on("renderJournalDirectory", (app, html) => {
-  const root = html instanceof HTMLElement ? html : html[0];
-  if ( !root || root.querySelector(".ms-dir-button") ) return;
-  if ( !game.user.isGM && (!setting("playerButton") || mcsActive()) ) return;
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "ms-dir-button";
-  btn.innerHTML = `<i class="fa-solid fa-store"></i> ${esc(t("Shops"))}`;
-  btn.addEventListener("click", () => ShopApp.open());
-  const target = root.querySelector(".header-actions") ?? root.querySelector("header") ?? root;
-  target.append(btn);
-});
-
-function contextOptions(app, options) {
-  const page = li => S.shopPage(game.journal.get(li?.dataset?.entryId ?? li?.dataset?.documentId));
-  const gm = li => game.user.isGM && !!page(li);
-  options.push(
-    { name: "MOBILESHOPPING.Menu.Open", icon: '<i class="fa-solid fa-store"></i>', condition: gm,
-      callback: li => ShopApp.open(page(li).uuid) },
-    { name: "MOBILESHOPPING.Menu.Enable", icon: '<i class="fa-solid fa-toggle-on"></i>',
-      condition: li => gm(li) && !S.isEnabled(page(li)), callback: li => Server.setEnabled(page(li).parent, true) },
-    { name: "MOBILESHOPPING.Menu.Disable", icon: '<i class="fa-solid fa-toggle-off"></i>',
-      condition: li => gm(li) && S.isEnabled(page(li)), callback: li => Server.setEnabled(page(li).parent, false) },
-    { name: "MOBILESHOPPING.Menu.OpenAll", icon: '<i class="fa-solid fa-door-open"></i>', condition: gm,
-      callback: async li => {
-        await Server.openForAll(page(li));
-        ui.notifications.info(t("Info.Pushed", { shop: page(li).parent.name }));
-      } },
-    { name: "MOBILESHOPPING.Menu.CloseAll", icon: '<i class="fa-solid fa-door-closed"></i>',
-      condition: li => gm(li) && !!S.pushedTo(page(li)), callback: li => Server.closeForAll(page(li)) },
-    { name: "MOBILESHOPPING.Menu.Restock", icon: '<i class="fa-solid fa-dice"></i>', condition: gm,
-      callback: async li => {
-        const app = await ShopApp.open(page(li).uuid);
-        app.state.tab = "admin";
-        app.render();
-      } },
-  );
-}
-Hooks.on("getJournalEntryContextOptions", contextOptions);
-
-// ------------------------------------------------------------------ Mobile Character Sheet: banner while the GM keeps a shop open
-
-function renderBanner() {
-  document.getElementById("ms-banner")?.remove();
-  if ( game.user.isGM || !mcsActive() ) return;
-  const pages = S.listShops(game.user, { pushedOnly: true });
-  if ( !pages.length ) return;
-  const bar = document.createElement("div");
-  bar.id = "ms-banner";
-  bar.className = "application ms-banner-bar"; // ".application" keeps it visible in Mobile Character Sheet mode
-  for ( const p of pages ) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.innerHTML = `<i class="fa-solid fa-store"></i> ${esc(t("Banner", { shop: p.parent.name }))}`;
-    b.addEventListener("click", () => ShopApp.open(p.uuid, { pushed: true }));
-    bar.append(b);
-  }
-  document.body.append(bar);
 }

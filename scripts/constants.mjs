@@ -19,11 +19,6 @@ export function setting(key) {
   return game.settings.get(MOD, key);
 }
 
-/** Mobile Character Sheet is showing (sheet-only mode). */
-export function mcsActive() {
-  return document.body.classList.contains("mcs-active");
-}
-
 export function coinLabels() {
   return { gp: t("Coin.gp"), sp: t("Coin.sp"), cp: t("Coin.cp") };
 }

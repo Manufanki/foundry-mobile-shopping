@@ -320,11 +320,16 @@ async function rollTotal(formula) {
   return (await new Roll(String(formula)).evaluate({ allowInteractive: false })).total;
 }
 
-/** Location and price level, like the macro "Händler einstellen" (same fields). */
-export async function configure(page, { ort = "alle", stufe = "normal", fehlend = "verstecken", vorrat = "" } = {}) {
-  const formula = String(vorrat ?? "").trim();
+/**
+ * Location and price level, like the macro "Händler einstellen" (same fields).
+ * vorrat: dice formula for a new stock, "" for unlimited, "keep" to leave the stock as it is.
+ */
+export async function configure(page, { ort = "alle", stufe = "normal", fehlend = "verstecken", vorrat = "keep" } = {}) {
+  const keep = vorrat === "keep";
+  const old = S.einstellung(page) ?? {};
+  const formula = keep ? (old.formel ?? "") : String(vorrat ?? "").trim();
   const { items, available, missing } = await L.configureItems(S.shopItems(page),
-    { ort, stufe, fehlend, vorrat: !!formula }, () => rollTotal(formula));
+    { ort, stufe, fehlend, vorrat: keep ? "keep" : !!formula }, () => rollTotal(formula));
   const hs = S.limits(page);
   const zeile = (titel, werte) => (werte?.[stufe] ? `<p><strong>${titel}:</strong> ${esc(werte[stufe])}</p>` : "");
   const kopf = `<div class="aim-haendler-einstellung"><p><strong>${t("Config.Set")}:</strong> ${esc(ORT_LABEL()[ort])}, ${esc(STUFE_LABEL()[stufe])}</p>`
@@ -332,17 +337,17 @@ export async function configure(page, { ort = "alle", stufe = "normal", fehlend 
   const text = (page.text?.content ?? "").replace(/<div class="aim-haendler-einstellung">[\s\S]*?<\/div>/, "");
   await S.writeItems(page, items, [], {
     "text.content": kopf + text,
-    [`flags.${AIM}.einstellung`]: { ort, stufe, fehlend, vorrat: !!formula, formel: formula },
+    [`flags.${AIM}.einstellung`]: { ort, stufe, fehlend, vorrat: keep ? !!old.vorrat : !!formula, formel: formula },
   });
   return { available, missing };
 }
 
 /** New random stock for all available items. */
-export async function restock(page, { formula = "1d4", byRarity = null, removeUsed = true } = {}) {
+export async function restock(page, { formula = "1d4", byRarity = null, removeUsed = true, onlyUsed = false } = {}) {
   const before = S.shopItems(page);
-  const { items, rolled, removed } = await L.restockItems(before, rollTotal, { formula, byRarity, removeUsed });
+  const { items, rolled, removed } = await L.restockItems(before, rollTotal, { formula, byRarity, removeUsed, onlyUsed });
   const gone = Object.keys(before).filter(id => !(id in items));
-  await S.writeItems(page, items, gone, { [`flags.${MOD}.restock`]: { formula, byRarity, removeUsed } });
+  await S.writeItems(page, items, gone, onlyUsed ? {} : { [`flags.${MOD}.restock`]: { formula, byRarity, removeUsed } });
   await ChatMessage.create({
     content: `<p>${esc(t("Restock.Chat", { shop: page.parent.name, rolled, removed }))}</p>`,
     whisper: game.users.filter(u => u.isGM).map(u => u.id),

@@ -255,7 +255,7 @@ export async function configureItems(items, { ort = "alle", stufe = "normal", fe
       const n = da ? await rollStock(it) : "";
       mej.quantity = n;
       mej.remaining = n;
-    } else if ( !vorrat ) {
+    } else if ( vorrat === false ) {
       mej.quantity = "";
       mej.remaining = "";
     }
@@ -274,7 +274,7 @@ export function stockFormula(item, defaultFormula = "1d4", byRarity = null) {
  * Restock: new random stock for every available item (not hidden, not locked).
  * roll(formula) → number. Second-hand goods are removed when `removeUsed` is set.
  */
-export async function restockItems(items, roll, { formula = "1d4", byRarity = null, removeUsed = true } = {}) {
+export async function restockItems(items, roll, { formula = "1d4", byRarity = null, removeUsed = true, onlyUsed = false } = {}) {
   const out = structuredClone(items ?? {});
   let rolled = 0, removed = 0;
   for ( const [id, it] of Object.entries(out) ) {
@@ -283,7 +283,7 @@ export async function restockItems(items, roll, { formula = "1d4", byRarity = nu
       removed++;
       continue;
     }
-    if ( isHidden(it) || isLocked(it) ) continue;
+    if ( onlyUsed || isHidden(it) || isLocked(it) ) continue;
     const n = Math.max(0, Math.floor(await roll(stockFormula(it, formula, byRarity))));
     const mej = (it.flags ??= {})["monks-enhanced-journal"] ??= {};
     mej.quantity = n;

@@ -1,7 +1,6 @@
 {
   "MOBILESHOPPING": {
     "Title": "Mobile Shopping",
-    "Shops": "Shops",
     "Shop": "Shop",
     "CartAndCheckout": "Cart & checkout",
     "Character": "Character",
@@ -12,7 +11,6 @@
     "Payout": "Payout",
     "Buy": "Buy",
     "Sell": "Sell",
-    "Admin": "Manage",
     "Search": "Search …",
     "AllTypes": "All types",
     "Sort": {
@@ -32,14 +30,6 @@
     "HiddenForPlayers": "hidden from players",
     "YouHave": "You have {n}",
     "Equipped": "equipped",
-    "Open": "Open",
-    "Closed": "Closed",
-    "Enabled": "enabled",
-    "NotEnabled": "not enabled",
-    "Pushed": "opened for players",
-    "Offline": "offline",
-    "BackToSheet": "Back to sheet",
-    "Banner": "Shop open: {shop}",
     "ToggleUnsellable": "Toggle not for sale",
     "StockFormula": "Stock (dice formula)",
     "UnlimitedPlaceholder": "empty = unlimited",
@@ -101,44 +91,27 @@
       "SellText": "{user} wants to sell from <strong>{actor}</strong>:",
       "OverLimit": "Warning: the daily selling limit of {limit} is exceeded (already {sold} today)."
     },
-    "Menu": {
-      "Open": "Mobile Shopping: open shop",
-      "Enable": "Mobile Shopping: enable",
-      "Disable": "Mobile Shopping: disable",
-      "OpenAll": "Open shop for everyone",
-      "CloseAll": "Close shop for everyone",
-      "Restock": "Reset stock …"
-    },
     "AdminSec": {
-      "Release": "Release",
-      "EnableText": "Enable this shop for Mobile Shopping",
-      "EnableHint": "Players on PC see enabled shops in the shop list. Enabling raises the journal's default permission to at least Limited.",
-      "Push": "Open for players",
+      "EnableText": "Mobile Shopping for this shop",
+      "EnableHint": "Players open the shop by clicking its note in the scene. Raises the journal's default permission to at least Limited. Location, price level and missing goods apply at once and keep the stock.",
       "OpenAll": "Open shop for everyone",
       "CloseAll": "Close shop for everyone",
-      "PushHint": "Opens the shop for the selected players, also on top of the Mobile Character Sheet, where this is the only way to shop.",
-      "IsPushed": "The shop is currently open for players.",
-      "Configure": "Location and price level",
-      "Apply": "Apply",
       "Restock": "Reset stock",
       "RestockNow": "Reset stock",
       "RemoveUsed": "Remove second-hand goods",
       "ByRarity": "Grade by rarity",
       "Log": "Log",
-      "NoLog": "No purchases or sales yet.",
-      "Journal": "Keep managing goods, prices and purchase mode in Monk's Enhanced Journal (\"{name}\")."
+      "NoLog": "No purchases or sales yet."
     },
     "Restock": {
       "Chat": "{shop}: stock rerolled ({rolled} goods, {removed} second-hand removed).",
       "Done": "New stock: {rolled} goods, {removed} second-hand removed.",
       "Preview": "{rolled} goods will be rerolled ({formula}).",
-      "PreviewUsed": "{n} second-hand goods will be removed."
+      "PreviewUsed": "{n} second-hand goods will be removed.",
+      "PreviewUnlimited": "Empty formula: all goods become unlimited."
     },
     "Info": {
-      "OnlyGM": "The shop opens when the GM opens it for you.",
       "NoCharacter": "You have no character of your own.",
-      "NoShops": "No shop is open right now.",
-      "NoShopsGM": "No shops in this world. Import a shop (Monk's Enhanced Journal, type shop).",
       "ShopClosed": "The shop is closed.",
       "NoItems": "No goods found.",
       "NothingToSell": "Your character has nothing to sell.",
@@ -150,7 +123,6 @@
       "Working": "Please wait …",
       "SoldButNotBought": "The sale went through, the purchase did not.",
       "NoDescription": "No description.",
-      "Pushed": "\"{shop}\" is open for the players.",
       "Configured": "Applied: {available} goods available, {missing} not."
     },
     "Error": {
@@ -184,14 +156,11 @@
         "name": "Receipt in chat",
         "hint": "Whisper a receipt to player and GM after each purchase or sale."
       },
-      "playerButton": {
-        "name": "Shops button for players",
-        "hint": "Shows players on PC a Shops button in the journal directory. Never shown in the Mobile Character Sheet."
-      },
       "mobileWidth": {
         "name": "Width for the mobile view",
         "hint": "Up to this window width (px) the shop opens full screen."
       }
-    }
+    },
+    "Preview": "View shop"
   }
 }

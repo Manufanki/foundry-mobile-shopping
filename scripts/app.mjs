@@ -1,13 +1,13 @@
 /**
- * The shop window: one ApplicationV2 for PC (window) and mobile (full screen), same logic and markup.
+ * The shop window: one ApplicationV2 for PC (window) and phones (full screen), same logic and markup.
+ * Players reach it by clicking a shop's map note or when the GM opens the shop for everyone.
  */
-import { MOD, t, esc, setting, mcsActive, coinLabels } from "./constants.mjs";
+import { MOD, t, esc, setting, coinLabels } from "./constants.mjs";
 import * as L from "./logic.mjs";
 import * as S from "./source-mej.mjs";
 import * as Server from "./server.mjs";
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
-const RARITIES = ["common", "uncommon", "rare", "veryRare", "legendary", "artifact"];
 
 function money(copper) {
   return L.formatCopper(copper, coinLabels());
@@ -34,7 +34,6 @@ export class ShopApp extends ApplicationV2 {
     position: { width: 940, height: 720 },
     actions: {
       view: ShopApp.#onView,
-      openShop: ShopApp.#onOpenShop,
       tab: ShopApp.#onTab,
       add: ShopApp.#onAdd,
       dec: ShopApp.#onDec,
@@ -45,19 +44,13 @@ export class ShopApp extends ApplicationV2 {
       sellDec: ShopApp.#onSellDec,
       checkout: ShopApp.#onCheckout,
       dismiss: ShopApp.#onDismiss,
-      backToSheet: ShopApp.#onBackToSheet,
       unsellable: ShopApp.#onUnsellable,
-      adminEnable: ShopApp.#onAdminEnable,
-      adminOpen: ShopApp.#onAdminOpen,
-      adminClose: ShopApp.#onAdminClose,
-      adminConfigure: ShopApp.#onAdminConfigure,
-      adminRestock: ShopApp.#onAdminRestock,
     },
   };
 
   state = {
-    view: "shops",     // shops | shop | cart | receipt
-    tab: "buy",        // buy | sell | admin
+    view: "shop",      // shop | cart | receipt
+    tab: "buy",        // buy | sell
     pageUuid: null,
     actorId: null,
     search: "",
@@ -76,40 +69,30 @@ export class ShopApp extends ApplicationV2 {
     return ShopApp.#instance;
   }
 
-  /** Open the shop list or a shop. Players in Mobile Character Sheet mode only reach shops the GM pushed. */
-  static async open(pageUuid = null, { pushed = false } = {}) {
-    if ( !game.user.isGM && mcsActive() && !pushed ) {
-      const page = pageUuid ? await fromUuid(pageUuid) : null;
-      if ( !page || !S.isPushedFor(page, game.user) ) {
-        ui.notifications.info(t("Info.OnlyGM"));
-        return null;
-      }
-    }
+  /** Open a shop (page uuid). */
+  static async open(pageUuid) {
+    if ( !pageUuid ) return null;
     const app = ShopApp.#instance ??= new ShopApp();
-    if ( pageUuid ) {
-      app.state.pageUuid = pageUuid;
-      app.state.view = "shop";
+    if ( app.state.pageUuid !== pageUuid ) {
       app.state.tab = "buy";
-    } else if ( !app.state.pageUuid ) app.state.view = "shops";
+      app.state.search = "";
+      app.state.type = "";
+    }
+    app.state.pageUuid = pageUuid;
+    if ( app.state.view === "receipt" || !app.rendered ) app.state.view = "shop";
     app.state.detail = null;
     app.state.error = null;
+    app.clampToShop();
     await app.render({ force: true });
     app.bringToFront?.();
     return app;
   }
 
+  /** The GM closed the shop for everyone: players' windows close. */
   static closeShop(pageUuid) {
     const app = ShopApp.#instance;
-    if ( !app?.rendered ) return;
-    if ( game.user.isGM ) return;
-    if ( !pageUuid || app.state.pageUuid === pageUuid ) {
-      if ( mcsActive() ) app.close();
-      else {
-        app.state.view = "shops";
-        app.state.pageUuid = null;
-        app.render();
-      }
-    }
+    if ( !app?.rendered || game.user.isGM ) return;
+    if ( !pageUuid || app.state.pageUuid === pageUuid ) app.close();
   }
 
   async close(options) {
@@ -180,7 +163,7 @@ export class ShopApp extends ApplicationV2 {
   // ---------------------------------------------------------------- rendering
 
   isMobileView() {
-    return mcsActive() || window.innerWidth <= (Number(setting("mobileWidth")) || 800);
+    return window.innerWidth <= (Number(setting("mobileWidth")) || 800);
   }
 
   async _renderHTML() {
@@ -195,7 +178,6 @@ export class ShopApp extends ApplicationV2 {
     super._onRender?.(context, options);
     const el = this.element;
     el.classList.toggle("ms-full", this.isMobileView());
-    el.classList.toggle("ms-mcs", mcsActive());
     const q = s => el.querySelector(s);
     q(".ms-search")?.addEventListener("input", ev => {
       this.state.search = ev.currentTarget.value;
@@ -223,7 +205,6 @@ export class ShopApp extends ApplicationV2 {
 
   #html() {
     const page = this.page;
-    if ( this.state.view !== "shops" && !page ) this.state.view = "shops";
     const actor = this.actor;
     const parts = [];
     parts.push(this.#header(actor));
@@ -231,7 +212,7 @@ export class ShopApp extends ApplicationV2 {
     if ( this.state.notice ) parts.push(`<div class="ms-msg ms-notice"><span>${esc(this.state.notice)}</span><button type="button" data-action="dismiss" aria-label="OK"><i class="fa-solid fa-xmark"></i></button></div>`);
     parts.push(`<main class="ms-main">`);
     if ( !actor && !game.user.isGM ) parts.push(`<p class="ms-empty">${t("Info.NoCharacter")}</p>`);
-    else if ( this.state.view === "shops" ) parts.push(this.#shops());
+    else if ( !page ) parts.push(`<p class="ms-empty">${t("Error.NoShop")}</p>`);
     else if ( this.state.view === "shop" ) parts.push(this.#shop(page, actor));
     else if ( this.state.view === "cart" ) parts.push(this.#cart(page, actor));
     else if ( this.state.view === "receipt" ) parts.push(this.#receipt());
@@ -249,12 +230,11 @@ export class ShopApp extends ApplicationV2 {
         `<option value="${a.id}" ${a.id === actor?.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}</select>`
       : `<span class="ms-actor-name">${esc(actor?.name ?? "")}</span>`;
     const purse = actor ? money(L.purseCopper(actor.system.currency)) : "–";
-    const back = mcsActive() ? `<button type="button" class="ms-back" data-action="backToSheet"><i class="fa-solid fa-arrow-left"></i> ${t("BackToSheet")}</button>` : "";
     const page = this.page;
     const badge = page ? this.#badge(page) : "";
-    return `<header class="ms-head">${back}
+    return `<header class="ms-head">
       <div class="ms-head-title">${page ? `<img src="${esc(S.shopImage(page))}" alt="">` : `<i class="fa-solid fa-store"></i>`}
-        <span>${esc(page && this.state.view !== "shops" ? page.parent.name : t("Shops"))}</span>${this.state.view !== "shops" ? badge : ""}</div>
+        <span>${esc(page ? page.parent.name : t("Title"))}</span>${badge}</div>
       <div class="ms-purse" title="${esc(t("YourMoney"))}"><i class="fa-solid fa-coins"></i> <strong>${esc(purse)}</strong> ${select}</div>
     </header>`;
   }
@@ -271,41 +251,21 @@ export class ShopApp extends ApplicationV2 {
     const n = page ? this.cartCount() : 0;
     const btn = (view, icon, label, extra = "", disabled = false) =>
       `<button type="button" class="${this.state.view === view ? "active" : ""}" data-action="view" data-view="${view}" ${disabled ? "disabled" : ""}><i class="fa-solid ${icon}"></i><span>${label}</span>${extra}</button>`;
-    const showList = !mcsActive() || game.user.isGM || S.listShops(game.user, { pushedOnly: true }).length > 1;
     return `<nav class="ms-nav">
-      ${showList ? btn("shops", "fa-store", t("Shops")) : ""}
       ${btn("shop", "fa-basket-shopping", t("Shop"), "", !page)}
       ${btn("cart", "fa-cart-shopping", t("CartAndCheckout"), n ? `<b class="ms-count">${n}</b>` : "", !page)}
     </nav>`;
-  }
-
-  #shops() {
-    const pages = S.listShops(game.user, { pushedOnly: mcsActive() && !game.user.isGM });
-    if ( !pages.length ) return `<p class="ms-empty">${t(game.user.isGM ? "Info.NoShopsGM" : "Info.NoShops")}</p>`;
-    return `<div class="ms-shops">${pages.map(p => {
-      const open = S.isOpen(p);
-      const flags = [];
-      if ( game.user.isGM ) flags.push(S.isEnabled(p) ? `<span class="ms-tag on">${t("Enabled")}</span>` : `<span class="ms-tag">${t("NotEnabled")}</span>`);
-      if ( S.pushedTo(p) ) flags.push(`<span class="ms-tag push">${t("Pushed")}</span>`);
-      return `<button type="button" class="ms-shop-card ${open ? "" : "closed"}" data-action="openShop" data-uuid="${p.uuid}">
-        <img src="${esc(S.shopImage(p))}" alt="">
-        <span class="ms-shop-name">${esc(p.parent.name)}</span>
-        <span class="ms-shop-state">${open ? t("Open") : t("Closed")} ${this.#badge(p)}</span>
-        <span class="ms-shop-flags">${flags.join("")}</span>
-      </button>`;
-    }).join("")}</div>`;
   }
 
   #tabs() {
     const page = this.page;
     const tab = (id, icon, label) => `<button type="button" class="${this.state.tab === id ? "active" : ""}" data-action="tab" data-tab="${id}"><i class="fa-solid ${icon}"></i> ${label}</button>`;
     const sellOk = game.user.isGM || S.selling(page) !== "locked";
-    return `<div class="ms-tabs">${tab("buy", "fa-bag-shopping", t("Buy"))}${sellOk ? tab("sell", "fa-hand-holding-dollar", t("Sell")) : ""}${game.user.isGM ? tab("admin", "fa-gear", t("Admin")) : ""}</div>`;
+    return `<div class="ms-tabs">${tab("buy", "fa-bag-shopping", t("Buy"))}${sellOk ? tab("sell", "fa-hand-holding-dollar", t("Sell")) : ""}</div>`;
   }
 
   #shop(page, actor) {
     if ( this.state.tab === "sell" && (game.user.isGM || S.selling(page) !== "locked") ) return this.#tabs() + this.#sell(page, actor);
-    if ( this.state.tab === "admin" && game.user.isGM ) return this.#tabs() + this.#admin(page);
     this.state.tab = "buy";
     if ( !S.isOpen(page) && !game.user.isGM ) return this.#tabs() + `<p class="ms-empty">${t("Info.ShopClosed")}</p>`;
     const items = S.shopItems(page);
@@ -443,65 +403,11 @@ export class ShopApp extends ApplicationV2 {
       <div class="ms-detail-text">${d.html}</div></div></div>`;
   }
 
-  #admin(page) {
-    const journal = page.parent;
-    const e = S.einstellung(page) ?? {};
-    const r = page.getFlag(MOD, "restock") ?? {};
-    const pushed = S.pushedTo(page);
-    const users = game.users.filter(u => !u.isGM);
-    const opt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(v)}</option>`).join("");
-    const log = (page.getFlag(MOD, "log") ?? []).slice(0, 25);
-    const by = r.byRarity ?? {};
-    return `<div class="ms-admin">
-      <fieldset><legend>${t("AdminSec.Release")}</legend>
-        <label class="ms-check"><input type="checkbox" data-action="adminEnable" ${S.isEnabled(page) ? "checked" : ""}> ${t("AdminSec.EnableText")}</label>
-        <p class="ms-hint">${t("AdminSec.EnableHint")}</p></fieldset>
-      <fieldset><legend>${t("AdminSec.Push")}</legend>
-        <div class="ms-users">${users.map(u => `<label class="ms-check"><input type="checkbox" class="ms-push-user" value="${u.id}" ${!pushed || !pushed.users || pushed.users.includes(u.id) ? "checked" : ""}> ${esc(u.name)}${u.active ? "" : ` <em>(${t("Offline")})</em>`}</label>`).join("")}</div>
-        <div class="ms-row"><button type="button" data-action="adminOpen"><i class="fa-solid fa-door-open"></i> ${t("AdminSec.OpenAll")}</button>
-        <button type="button" data-action="adminClose" ${pushed ? "" : "disabled"}><i class="fa-solid fa-door-closed"></i> ${t("AdminSec.CloseAll")}</button></div>
-        <p class="ms-hint">${pushed ? t("AdminSec.IsPushed") : t("AdminSec.PushHint")}</p></fieldset>
-      <fieldset><legend>${t("AdminSec.Configure")}</legend>
-        <div class="ms-grid">
-          <label>${t("Ort.label")}<select name="ort">${opt(Server.ORT_LABEL(), e.ort ?? "alle")}</select></label>
-          <label>${t("Stufe.label")}<select name="stufe">${opt(Server.STUFE_LABEL(), e.stufe ?? "normal")}</select></label>
-          <label>${t("Fehlend.label")}<select name="fehlend">${opt({ verstecken: t("Fehlend.verstecken"), sperren: t("Fehlend.sperren") }, e.fehlend ?? "verstecken")}</select></label>
-          <label>${t("StockFormula")}<input type="text" name="vorrat" value="${esc(e.formel ?? (e.vorrat ? "1d4" : ""))}" placeholder="${esc(t("UnlimitedPlaceholder"))}"></label>
-        </div>
-        <button type="button" data-action="adminConfigure"><i class="fa-solid fa-sliders"></i> ${t("AdminSec.Apply")}</button></fieldset>
-      <fieldset><legend>${t("AdminSec.Restock")}</legend>
-        <div class="ms-grid">
-          <label>${t("StockFormula")}<input type="text" name="restockFormula" value="${esc(r.formula ?? "1d4")}"></label>
-          <label class="ms-check"><input type="checkbox" name="removeUsed" ${r.removeUsed === false ? "" : "checked"}> ${t("AdminSec.RemoveUsed")}</label>
-          <label class="ms-check"><input type="checkbox" name="useRarity" ${r.byRarity ? "checked" : ""}> ${t("AdminSec.ByRarity")}</label>
-        </div>
-        <div class="ms-grid ms-rarity">${RARITIES.map(k => `<label>${esc(rarityLabel(k) || k)}<input type="text" name="rar-${k}" value="${esc(by[k] ?? { common: "1d6", uncommon: "1d3", rare: "1d2-1", veryRare: "0", legendary: "0", artifact: "0" }[k])}"></label>`).join("")}</div>
-        <button type="button" data-action="adminRestock"><i class="fa-solid fa-dice"></i> ${t("AdminSec.RestockNow")}</button></fieldset>
-      <fieldset><legend>${t("AdminSec.Log")}</legend>${log.length ? `<ul class="ms-log">${log.map(l =>
-        `<li><span>${new Date(l.zeit).toLocaleString()}</span> <strong>${esc(l.actor)}</strong> (${esc(l.user)}) ${t(l.art === "buy" ? "Log.bought" : "Log.sold")}: ${l.waren.map(w => `${w.n}× ${esc(w.name)}`).join(", ")} – ${esc(money(l.copper))}</li>`).join("")}</ul>` : `<p class="ms-hint">${t("AdminSec.NoLog")}</p>`}
-        <p class="ms-hint">${t("AdminSec.Journal", { name: esc(journal.name) })}</p></fieldset>
-    </div>`;
-  }
-
   // ---------------------------------------------------------------- actions
 
   static #onView(event, target) {
     this.state.view = target.dataset.view;
     this.state.error = null;
-    if ( this.state.view === "shops" && mcsActive() && !game.user.isGM ) {
-      const pushed = S.listShops(game.user, { pushedOnly: true });
-      if ( pushed.length === 1 ) { this.state.view = "shop"; this.state.pageUuid = pushed[0].uuid; }
-    }
-    this.render();
-  }
-
-  static #onOpenShop(event, target) {
-    this.state.pageUuid = target.dataset.uuid;
-    this.state.view = "shop";
-    this.state.tab = "buy";
-    this.state.search = "";
-    this.state.type = "";
-    this.clampToShop();
     this.render();
   }
 
@@ -576,10 +482,6 @@ export class ShopApp extends ApplicationV2 {
     this.render();
   }
 
-  static #onBackToSheet() {
-    this.close();
-  }
-
   static async #onUnsellable(event, target) {
     const item = this.actor?.items.get(target.dataset.id);
     if ( !item || !game.user.isGM ) return;
@@ -621,57 +523,5 @@ export class ShopApp extends ApplicationV2 {
       this.state.busy = false;
       this.render();
     }
-  }
-
-  // ---------------------------------------------------------------- GM actions
-
-  static async #onAdminEnable(event, target) {
-    await Server.setEnabled(this.page.parent, target.checked);
-    this.render();
-  }
-
-  static async #onAdminOpen() {
-    const users = [...this.element.querySelectorAll(".ms-push-user:checked")].map(i => i.value);
-    const all = game.users.filter(u => !u.isGM).length;
-    await Server.openForAll(this.page, users.length === all ? null : users);
-    ui.notifications.info(t("Info.Pushed", { shop: this.page.parent.name }));
-    this.render();
-  }
-
-  static async #onAdminClose() {
-    await Server.closeForAll(this.page);
-    this.render();
-  }
-
-  static async #onAdminConfigure() {
-    const el = this.element;
-    const v = n => el.querySelector(`.ms-admin [name="${n}"]`)?.value;
-    const r = await Server.configure(this.page, { ort: v("ort"), stufe: v("stufe"), fehlend: v("fehlend"), vorrat: v("vorrat") });
-    ui.notifications.info(t("Info.Configured", r));
-    this.render();
-  }
-
-  static async #onAdminRestock() {
-    const el = this.element;
-    const v = n => el.querySelector(`.ms-admin [name="${n}"]`);
-    const formula = v("restockFormula")?.value?.trim() || "1d4";
-    const removeUsed = !!v("removeUsed")?.checked;
-    const byRarity = v("useRarity")?.checked
-      ? Object.fromEntries(RARITIES.map(k => [k, v(`rar-${k}`)?.value?.trim() || formula])) : null;
-    for ( const f of [formula, ...Object.values(byRarity ?? {})] ) {
-      if ( !Roll.validate(f) ) return ui.notifications.error(t("Error.Formula", { f }));
-    }
-    const items = S.shopItems(this.page);
-    const rolled = Object.values(items).filter(i => !L.isHidden(i) && !L.isLocked(i) && !i.flags?.[MOD]?.gebraucht).length;
-    const used = Object.values(items).filter(i => i.flags?.[MOD]?.gebraucht).length;
-    const ok = await DialogV2.confirm({
-      window: { title: t("AdminSec.Restock") },
-      content: `<p>${t("Restock.Preview", { rolled, formula: esc(byRarity ? t("AdminSec.ByRarity") : formula) })}</p>${removeUsed && used ? `<p>${t("Restock.PreviewUsed", { n: used })}</p>` : ""}`,
-      rejectClose: false,
-    });
-    if ( !ok ) return;
-    const res = await Server.restock(this.page, { formula, byRarity, removeUsed });
-    ui.notifications.info(t("Restock.Done", res));
-    this.render();
   }
 }

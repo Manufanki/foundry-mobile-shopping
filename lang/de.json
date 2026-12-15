@@ -1,7 +1,6 @@
 {
   "MOBILESHOPPING": {
     "Title": "Mobile Shopping",
-    "Shops": "Läden",
     "Shop": "Laden",
     "CartAndCheckout": "Warenkorb & Kasse",
     "Character": "Charakter",
@@ -12,7 +11,6 @@
     "Payout": "Auszahlung",
     "Buy": "Kaufen",
     "Sell": "Verkaufen",
-    "Admin": "Verwaltung",
     "Search": "Suchen …",
     "AllTypes": "Alle Arten",
     "Sort": {
@@ -32,14 +30,6 @@
     "HiddenForPlayers": "für Spieler versteckt",
     "YouHave": "Du hast {n}",
     "Equipped": "ausgerüstet",
-    "Open": "Geöffnet",
-    "Closed": "Geschlossen",
-    "Enabled": "freigeschaltet",
-    "NotEnabled": "nicht freigeschaltet",
-    "Pushed": "für Spieler geöffnet",
-    "Offline": "offline",
-    "BackToSheet": "Zurück zum Bogen",
-    "Banner": "Laden geöffnet: {shop}",
     "ToggleUnsellable": "Unverkäuflich an/aus",
     "StockFormula": "Vorrat (Würfelformel)",
     "UnlimitedPlaceholder": "leer = unbegrenzt",
@@ -101,44 +91,27 @@
       "SellText": "{user} möchte von <strong>{actor}</strong> verkaufen:",
       "OverLimit": "Achtung: Das Verkaufslimit von {limit} pro Tag wird überschritten (heute schon {sold})."
     },
-    "Menu": {
-      "Open": "Mobile Shopping: Laden öffnen",
-      "Enable": "Mobile Shopping: freischalten",
-      "Disable": "Mobile Shopping: sperren",
-      "OpenAll": "Laden für alle öffnen",
-      "CloseAll": "Laden für alle schließen",
-      "Restock": "Bestand zurücksetzen …"
-    },
     "AdminSec": {
-      "Release": "Freigabe",
-      "EnableText": "Laden für Mobile Shopping freischalten",
-      "EnableHint": "Freigeschaltete Läden sehen Spieler am PC in der Ladenliste. Freischalten setzt die Standard-Berechtigung des Journals mindestens auf „Eingeschränkt“.",
-      "Push": "Für Spieler öffnen",
+      "EnableText": "Mobile Shopping für diesen Laden",
+      "EnableHint": "Spieler öffnen den Laden durch Klick auf seine Notiz in der Szene. Setzt die Standard-Berechtigung des Journals mindestens auf „Eingeschränkt“. Ort, Preisstufe und fehlende Waren gelten sofort, der Vorrat bleibt dabei erhalten.",
       "OpenAll": "Laden für alle öffnen",
       "CloseAll": "Laden für alle schließen",
-      "PushHint": "Öffnet den Laden bei den ausgewählten Spielern, auch über dem Mobile Character Sheet. Dort ist das der einzige Weg zum Einkaufen.",
-      "IsPushed": "Der Laden ist gerade für Spieler geöffnet.",
-      "Configure": "Ort und Preisstufe",
-      "Apply": "Einstellen",
       "Restock": "Bestand zurücksetzen",
       "RestockNow": "Bestand zurücksetzen",
       "RemoveUsed": "Waren aus zweiter Hand entfernen",
       "ByRarity": "Nach Seltenheit staffeln",
       "Log": "Protokoll",
-      "NoLog": "Noch keine Käufe oder Verkäufe.",
-      "Journal": "Waren, Preise und Kaufart pflegst du weiter in Monk's Enhanced Journal („{name}“)."
+      "NoLog": "Noch keine Käufe oder Verkäufe."
     },
     "Restock": {
       "Chat": "{shop}: Bestand neu ausgewürfelt ({rolled} Waren, {removed} gebrauchte entfernt).",
       "Done": "Bestand neu: {rolled} Waren, {removed} gebrauchte entfernt.",
       "Preview": "{rolled} Waren werden neu ausgewürfelt ({formula}).",
-      "PreviewUsed": "{n} Waren aus zweiter Hand werden entfernt."
+      "PreviewUsed": "{n} Waren aus zweiter Hand werden entfernt.",
+      "PreviewUnlimited": "Leere Formel: Alle Waren werden unbegrenzt vorrätig."
     },
     "Info": {
-      "OnlyGM": "Der Laden öffnet sich, wenn die Spielleitung ihn für euch öffnet.",
       "NoCharacter": "Du hast keinen eigenen Charakter.",
-      "NoShops": "Gerade ist kein Laden geöffnet.",
-      "NoShopsGM": "Keine Läden in dieser Welt. Importiere einen Laden (Monk's Enhanced Journal, Typ Laden).",
       "ShopClosed": "Der Laden ist geschlossen.",
       "NoItems": "Keine Waren gefunden.",
       "NothingToSell": "Dein Charakter hat nichts zu verkaufen.",
@@ -150,7 +123,6 @@
       "Working": "Bitte warten …",
       "SoldButNotBought": "Der Verkauf ist erledigt, der Einkauf nicht.",
       "NoDescription": "Keine Beschreibung.",
-      "Pushed": "„{shop}“ ist für die Spieler geöffnet.",
       "Configured": "Eingestellt: {available} Waren verfügbar, {missing} nicht."
     },
     "Error": {
@@ -184,14 +156,11 @@
         "name": "Quittung im Chat",
         "hint": "Nach jedem Kauf oder Verkauf eine Flüsternachricht an Spieler und Spielleitung."
       },
-      "playerButton": {
-        "name": "Läden-Knopf für Spieler",
-        "hint": "Zeigt Spielern am PC einen Knopf „Läden“ im Journal-Verzeichnis. Im Mobile Character Sheet gibt es ihn nie."
-      },
       "mobileWidth": {
         "name": "Breite für die Mobilansicht",
         "hint": "Bis zu dieser Fensterbreite (px) öffnet sich der Shop ganzseitig."
       }
-    }
+    },
+    "Preview": "Shop ansehen"
   }
 }
