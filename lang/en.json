@@ -167,6 +167,7 @@
     "Cash": {
       "label": "Merchant's cash (gp)",
       "hint": "What the merchant can pay for goods. Players selling lowers it, players buying raises it. Changing location or price level and resetting the stock set it to the standard of this shop type ({std} gp)."
-    }
+    },
+    "Service": "Service"
   }
 }

@@ -167,6 +167,7 @@
     "Cash": {
       "label": "Kasse des Händlers (GM)",
       "hint": "So viel kann der Händler für Ankäufe zahlen. Verkäufe der Spieler an ihn senken die Kasse, Einkäufe erhöhen sie. Ort oder Preisstufe ändern und Bestand zurücksetzen setzen sie auf den Standard dieses Ladentyps ({std} GM)."
-    }
+    },
+    "Service": "Dienstleistung"
   }
 }

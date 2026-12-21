@@ -146,3 +146,26 @@ test("defaultCash: only premium shops can pay for a legendary item", () => {
   assert.equal(L.defaultCash("laendlich", "normal"), 400 * 100);
   assert.equal(L.defaultCash(undefined, undefined), 10000 * 100);
 });
+
+test("services: never run out, keep no stock on configure and restock", async () => {
+  const dienst = { name: "Bad", type: "loot", flags: { "monks-enhanced-journal": { price: "1 sp", quantity: 2 },
+    "abenteuer-in-mittelerde": { haendler: { dienst: true, orte: ["laendlich"] } } } };
+  const ware = { name: "Seil", type: "loot", flags: { "monks-enhanced-journal": { price: "1 gp", quantity: 2 } } };
+  assert.equal(L.isService(dienst), true);
+  assert.equal(L.isService(ware), false);
+  assert.equal(L.isService({ flags: { "mobile-shopping": { service: true } } }), true);
+  assert.equal(L.stockOf(dienst), Infinity);
+  const conf = await L.configureItems({ a: dienst, b: ware }, { ort: "laendlich", vorrat: true }, async () => 3);
+  assert.equal(conf.items.a.flags["monks-enhanced-journal"].quantity, "");
+  assert.equal(conf.items.b.flags["monks-enhanced-journal"].quantity, 3);
+  const re = await L.restockItems({ a: dienst, b: ware }, async () => 5);
+  assert.equal(re.rolled, 1);
+  assert.equal(re.items.a.flags["monks-enhanced-journal"].quantity, 2);
+});
+
+test("configure keeps catalog-locked items locked", async () => {
+  const it = { name: "Langschwert +3", flags: { "monks-enhanced-journal": { price: "20000 gp" },
+    "abenteuer-in-mittelerde": { haendler: { gesperrt: true, orte: ["gehoben"] } } } };
+  const r = await L.configureItems({ a: it }, { ort: "gehoben" });
+  assert.equal(r.items.a.lock, true);
+});

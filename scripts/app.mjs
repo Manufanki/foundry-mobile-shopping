@@ -14,6 +14,7 @@ function money(copper) {
 }
 
 function typeLabel(type) {
+  if ( type === "service" ) return t("Service");
   const k = CONFIG.Item.typeLabels?.[type];
   return k ? game.i18n.localize(k) : type;
 }
@@ -273,10 +274,11 @@ export class ShopApp extends ApplicationV2 {
     let list = game.user.isGM
       ? Object.entries(items).map(([id, it]) => ({ id, ...it })).sort((a, b) => a.name.localeCompare(b.name, "de"))
       : L.visibleItems(items);
-    const types = [...new Set(list.map(i => i.type))].sort();
+    const kind = i => L.isService(i) ? "service" : i.type;
+    const types = [...new Set(list.map(kind))].sort();
     const q = this.state.search.trim().toLowerCase();
     if ( q ) list = list.filter(i => i.name.toLowerCase().includes(q));
-    if ( this.state.type ) list = list.filter(i => i.type === this.state.type);
+    if ( this.state.type ) list = list.filter(i => kind(i) === this.state.type);
     if ( this.state.sort === "price" ) list.sort((a, b) => L.itemCost(a) - L.itemCost(b));
     if ( this.state.sort === "priceDesc" ) list.sort((a, b) => L.itemCost(b) - L.itemCost(a));
     const cart = this.getCart();
@@ -294,6 +296,7 @@ export class ShopApp extends ApplicationV2 {
       const soldOut = stock <= 0;
       const inCart = cart.buy[it.id] ?? 0;
       const used = it.flags?.[MOD]?.gebraucht;
+      const service = L.isService(it);
       const state = locked ? t("Unavailable") : (soldOut ? t("SoldOut") : (Number.isFinite(stock) ? t("InStock", { n: stock }) : t("Unlimited")));
       const ctrl = (locked || soldOut) ? `<span class="ms-off">${state}</span>` : (inCart
         ? `<div class="ms-stepper"><button type="button" data-action="dec" data-id="${it.id}" aria-label="−"><i class="fa-solid fa-minus"></i></button><input type="number" min="0" class="ms-qty-input" data-kind="buy" data-id="${it.id}" value="${inCart}"><button type="button" data-action="add" data-id="${it.id}" aria-label="+" ${inCart >= stock ? "disabled" : ""}><i class="fa-solid fa-plus"></i></button></div>`
@@ -302,8 +305,8 @@ export class ShopApp extends ApplicationV2 {
         <button type="button" class="ms-item-img" data-action="detail" data-id="${it.id}"><img src="${esc(it.img)}" alt=""></button>
         <div class="ms-item-body">
           <button type="button" class="ms-item-name" data-action="detail" data-id="${it.id}">${esc(it.name)}</button>
-          <div class="ms-item-meta">${esc(typeLabel(it.type))}${it.system?.rarity ? ` · ${esc(rarityLabel(it.system.rarity))}` : ""}${used ? ` · <em>${t("SecondHand")}</em>` : ""}${hidden ? ` · <em>${t("HiddenForPlayers")}</em>` : ""}</div>
-          <div class="ms-item-stock">${state}</div>
+          <div class="ms-item-meta">${esc(typeLabel(kind(it)))}${!service && it.system?.rarity ? ` · ${esc(rarityLabel(it.system.rarity))}` : ""}${used ? ` · <em>${t("SecondHand")}</em>` : ""}${hidden ? ` · <em>${t("HiddenForPlayers")}</em>` : ""}</div>
+          ${service && !locked ? "" : `<div class="ms-item-stock">${state}</div>`}
         </div>
         <div class="ms-item-buy"><div class="ms-price">${esc(money(L.itemCost(it)))}</div>${ctrl}</div>
       </article>`;

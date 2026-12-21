@@ -188,6 +188,11 @@ async function buy(msg) {
     const n = parseInt(qty) || 0;
     if ( n <= 0 ) continue;
     const shopItem = items[id];
+    const service = L.isService(shopItem);
+    if ( service ) {
+      receipt.push({ name: shopItem.name, img: shopItem.img, n, copper: L.itemCost(shopItem) * n, service });
+      continue;  // a service costs money only, the character receives no item
+    }
     const data = L.itemForActor(shopItem, n);
     const stack = L.findStack(actor.items.contents, data);
     if ( stack ) await stack.update({ "system.quantity": (Number(stack.system.quantity) || 0) + data.system.quantity });

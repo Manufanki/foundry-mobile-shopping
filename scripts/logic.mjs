@@ -112,8 +112,18 @@ export function isLocked(item) {
   return item?.lock === true;
 }
 
-/** Stock: Infinity for unlimited ("" / null / undefined), otherwise a number ≥ 0. */
+/**
+ * A service (Dienstleistung): bought for money only, the character receives no item; never runs out.
+ * Marked by flags["mobile-shopping"].service or flags["abenteuer-in-mittelerde"].haendler.dienst.
+ */
+export function isService(item) {
+  return item?.flags?.["mobile-shopping"]?.service === true
+    || item?.flags?.["abenteuer-in-mittelerde"]?.haendler?.dienst === true;
+}
+
+/** Stock: Infinity for unlimited ("" / null / undefined) and for services, otherwise a number ≥ 0. */
 export function stockOf(item) {
+  if ( isService(item) ) return Infinity;
   const q = mejFlags(item).quantity;
   if ( q === "" || q === null || q === undefined ) return Infinity;
   const n = parseInt(q);
@@ -248,11 +258,12 @@ export async function configureItems(items, { ort = "alle", stufe = "normal", fe
     const hide = !da && fehlend === "verstecken";
     it.hidden = hide;
     it.hide = hide;
-    it.lock = !da && fehlend === "sperren";
+    // "gesperrt" in the catalog data: visible but not for sale until the GM unlocks it
+    it.lock = it.flags["abenteuer-in-mittelerde"]?.haendler?.gesperrt === true || (!da && fehlend === "sperren");
     if ( ms.gebraucht ) {
       // second-hand goods from players keep their stock
     } else if ( vorrat && rollStock ) {
-      const n = da ? await rollStock(it) : "";
+      const n = (da && !isService(it)) ? await rollStock(it) : "";
       mej.quantity = n;
       mej.remaining = n;
     } else if ( vorrat === false ) {
@@ -283,7 +294,7 @@ export async function restockItems(items, roll, { formula = "1d4", byRarity = nu
       removed++;
       continue;
     }
-    if ( onlyUsed || isHidden(it) || isLocked(it) ) continue;
+    if ( onlyUsed || isHidden(it) || isLocked(it) || isService(it) ) continue;
     const n = Math.max(0, Math.floor(await roll(stockFormula(it, formula, byRarity))));
     const mej = (it.flags ??= {})["monks-enhanced-journal"] ??= {};
     mej.quantity = n;
