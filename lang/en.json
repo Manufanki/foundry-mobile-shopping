@@ -101,7 +101,13 @@
       "RemoveUsed": "Remove second-hand goods",
       "ByRarity": "Grade by rarity",
       "Log": "Log",
-      "NoLog": "No purchases or sales yet."
+      "NoLog": "No purchases or sales yet.",
+      "OpenOne": "Open for player",
+      "Player": "Player",
+      "NoPlayers": "No players in this world",
+      "Offline": "offline",
+      "PlayerOffline": "{name} is not logged in; the shop opens on their next click on the note.",
+      "OpenedFor": "Shop opened for {name}."
     },
     "Restock": {
       "Chat": "{shop}: stock rerolled ({rolled} goods, {removed} second-hand removed).",

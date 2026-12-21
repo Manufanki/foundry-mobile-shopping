@@ -101,7 +101,13 @@
       "RemoveUsed": "Waren aus zweiter Hand entfernen",
       "ByRarity": "Nach Seltenheit staffeln",
       "Log": "Protokoll",
-      "NoLog": "Noch keine Käufe oder Verkäufe."
+      "NoLog": "Noch keine Käufe oder Verkäufe.",
+      "OpenOne": "Für Spieler öffnen",
+      "Player": "Spieler",
+      "NoPlayers": "Keine Spieler in dieser Welt",
+      "Offline": "offline",
+      "PlayerOffline": "{name} ist nicht eingeloggt. Der Laden öffnet sich dann nur über die Notiz in der Szene.",
+      "OpenedFor": "Laden für {name} geöffnet."
     },
     "Restock": {
       "Chat": "{shop}: Bestand neu ausgewürfelt ({rolled} Waren, {removed} gebrauchte entfernt).",

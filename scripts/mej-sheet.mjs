@@ -41,6 +41,10 @@ export function injectShopSheet(app, element) {
     bar.innerHTML = `
       <button type="button" class="ms-mej-push" data-ms="open">
         <i class="fa-solid fa-door-open"></i> ${t("AdminSec.OpenAll")}</button>
+      <span class="ms-mej-one">
+        <select data-ms="player" aria-label="${esc(t("AdminSec.Player"))}">${playerOptions()}</select>
+        <button type="button" data-ms="openOne"><i class="fa-solid fa-user"></i> ${t("AdminSec.OpenOne")}</button>
+      </span>
       <button type="button" data-ms="preview"><i class="fa-solid fa-cart-shopping"></i> ${t("Preview")}</button>`;
     nav.after(bar);
   }
@@ -83,6 +87,17 @@ export function injectShopSheet(app, element) {
   }
 }
 
+/** Players (no GMs) for the dropdown, online ones first; offline ones are marked. */
+function playerOptions() {
+  const players = game.users.filter(u => !u.isGM)
+    .sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name, "de"));
+  if ( !players.length ) return `<option value="">${esc(t("AdminSec.NoPlayers"))}</option>`;
+  return players.map(u => {
+    const who = u.character ? `${u.name} (${u.character.name})` : u.name;
+    return `<option value="${u.id}">${esc(who)}${u.active ? "" : ` – ${esc(t("AdminSec.Offline"))}`}</option>`;
+  }).join("");
+}
+
 function value(root, key) {
   return root.querySelector(`.ms-mej [data-ms="${key}"]`);
 }
@@ -119,6 +134,14 @@ async function onClick(ev, page, root) {
   ev.stopPropagation();
   switch ( btn.dataset.ms ) {
     case "open": return Server.openForAll(page);
+    case "openOne": {
+      const id = value(root, "player")?.value;
+      const user = game.users.get(id);
+      if ( !user ) return ui.notifications.warn(t("AdminSec.NoPlayers"));
+      if ( !user.active ) ui.notifications.warn(t("AdminSec.PlayerOffline", { name: user.name }));
+      await Server.openForAll(page, [id]);
+      return ui.notifications.info(t("AdminSec.OpenedFor", { name: user.name }));
+    }
     case "close": return Server.closeForAll(page);
     case "preview": return game.modules.get(MOD).api.open(page.uuid);
     case "restock": return restockDialog(page, restockOptions(root));

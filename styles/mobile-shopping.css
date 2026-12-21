@@ -184,6 +184,9 @@ button.ms-item-name:hover { text-decoration: underline; }
 .ms-mej-bar button { flex: 0 0 auto; width: auto; padding: 0 0.8rem; line-height: 28px; }
 .ms-mej-bar .ms-mej-push { background: #2e7d32; color: #fff; border: none; }
 .ms-mej-bar .ms-mej-push.active { background: #8a1c1c; }
+.ms-mej-bar { flex-wrap: wrap; align-items: center; }
+.ms-mej-one { display: inline-flex; gap: 0.25rem; align-items: center; }
+.ms-mej-one select { width: auto; max-width: 14rem; height: 28px; }
 .ms-mej-details { flex-grow: 0; width: 100%; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(127, 127, 127, 0.4); }
 .ms-mej-title { margin: 0 0 0.4rem; border: none; }
 .ms-mej-details .ms-hint { font-size: 0.8rem; opacity: 0.75; margin: 0 0 0.4rem; }

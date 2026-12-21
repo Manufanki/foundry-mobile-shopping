@@ -18,7 +18,7 @@ In der Welt **Mobile Shopping** aktivieren. Empfohlen: Monk's Enhanced Journal.
 
 Alles stellst du direkt im Laden von Monk's Enhanced Journal ein (Journal mit einer Seite vom Typ „Laden“).
 
-- **Knopf unter den Reitern:** „Laden für alle öffnen“ öffnet den Shop bei allen Spielern als Fenster (am Handy ganzseitig). Danach heißt der Knopf „Laden für alle schließen“. „Shop ansehen“ zeigt dir die Spieleransicht.
+- **Knopf unter den Reitern:** „Laden für alle öffnen“ öffnet den Shop bei allen Spielern als Fenster (am Handy ganzseitig). Danach heißt der Knopf „Laden für alle schließen“. Daneben öffnest du den Laden mit „Für Spieler öffnen“ nur bei einem Spieler, den du im Auswahlfeld wählst. „Shop ansehen“ zeigt dir die Spieleransicht.
 - **Reiter „Shop Details“, Abschnitt „Mobile Shopping“:**
   - *Mobile Shopping für diesen Laden*: Spieler öffnen den Shop durch Klick auf die Notiz des Ladens in der Szene. Setzt die Standard-Berechtigung mindestens auf „Eingeschränkt“.
   - *Ort*, *Preisstufe*, *Waren, die es hier nicht gibt*: gelten sofort, der Vorrat bleibt erhalten. Nutzt die Katalogwerte der Läden aus „Händler (Mittelerde)“, sonst Faktor 0,75 / 1,5.
